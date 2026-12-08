@@ -379,6 +379,17 @@ Known gaps, in the order they matter:
    data format honest.
 4. Add a long-running soak test with hundreds of entries and repeated draws.
 
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| Realm | A Gno program that owns persistent state. `r/tesserae` is one. |
+| Package | Stateless, importable Gno code. `p/tesserae/core` is one. |
+| gnoweb | The Gno.land renderer that turns `Render()` markdown into a web page. |
+| `vm/qeval` | A read-only JSON-RPC query that evaluates an expression against a realm. |
+| Adena | A Gno wallet that signs `vm/m_call` transactions in the browser. |
+| Block height | The chain's clock. Tesserae deadlines are heights, not timestamps. |
+
 ## Documentation
 
 | File | Purpose |
