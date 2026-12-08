@@ -75,7 +75,8 @@ export function CreateForm({ height }: { height: number }) {
         </div>
         <span className="hint" style={{ display: "block" }}>
           A height, not a date: the chain cannot lie about it and no admin can move
-          it afterwards. 21,600 blocks is roughly six hours at Gno&apos;s block time.
+          it afterwards. 21,600 blocks is about fifteen hours at the current
+          testnet block time; a few hundred blocks is a quick round.
         </span>
       </div>
 
