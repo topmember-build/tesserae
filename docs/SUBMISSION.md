@@ -39,7 +39,7 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | Gnoweb | `https://latest.testnets.gno.land` |
 | Public repo | pending |
 | Demo video | pending |
-| Hosted app (Vercel) | pending |
+| Hosted app (Vercel) | https://tesserae-kappa.vercel.app |
 
 ## Fallbacks on file
 
