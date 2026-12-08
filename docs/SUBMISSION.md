@@ -13,6 +13,7 @@ this file is the single source of truth for the submission.
 | `npx tsc --noEmit`, `npm run build` | clean |
 | Read path against `onyx-1` | `vm/qeval` envelope and ABCI error object handled |
 | Testnet deployment | live at height 1714684 |
+| First live draw | pool 0 drawn at height 1716998, `Verify(0)` returns true |
 
 The Gno tests were run with Go 1.25.9 and gno master at
 `v0.0.0-20261204112643-4c8ca191a08e`. The network currently runs
@@ -27,6 +28,8 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | Core package tx | `w3WjKbfOe04enyBWY53FEbBkgYGDfKvYip02ryrxNl4=` at height 1714676 |
 | Realm tx | `DZHpPsiMNfKLgnMbGc9LQjVQRQSKTbmEW1Jd2P61930=` at height 1714684 |
 | Gas used | 7,080,173 (core), 34,510,392 (realm) |
+| First pool | 0, `Tavern launch draw`, closes at height 1716953, 3 winners |
+| First draw | height 1716998, 1 revealed entry, seed `1445449ecffd49670ae83b9dc7d390706fe2ed0e83b872e796ffbe9869d5e75a` |
 
 ## Links
 
@@ -43,9 +46,11 @@ The Gno tests were run with Go 1.25.9 and gno master at
 
 ## Fallbacks on file
 
-- [ ] `docs/evidence/realm-page.png`: full-page screenshot of the live realm
-- [ ] `docs/evidence/realm-page.webm`: 20s screen capture of it rendering
-- [ ] `docs/evidence/proof-page.png`: the proof page showing "matches"
+- [x] `docs/evidence/realm-page.png`: full-page screenshot of the live realm
+- [x] `docs/evidence/pool-drawn.png`: pool 0 after the draw, with winner and seed
+- [x] `docs/evidence/proof-page.png`: the realm proof page, recompute line reads "It matches."
+- [x] `docs/evidence/app-proof.png`: the same pool verified in the browser
+- [ ] `docs/evidence/realm-page.webm`: 20s screen capture (optional)
 
 ## Short description (DoraHacks field)
 

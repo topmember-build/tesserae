@@ -31,6 +31,11 @@ next step, and a proof page that recomputes the draw on chain.
 Testnets rotate. If those links stop resolving, this repository and
 [`docs/DEPLOY.md`](docs/DEPLOY.md) are the durable artifact.
 
+![The Tesserae realm index on Onyx, with one drawn pool](docs/evidence/realm-page.png)
+
+*The live realm index. The first pool was drawn on chain, and its proof page
+recomputes the result from the published seed.*
+
 ## The problem
 
 Most selection processes are a trust problem disguised as a randomness problem.
