@@ -20,7 +20,7 @@ Tesserae is deployed on the Onyx testnet.
 | Network | Onyx, chain id `onyx-1` |
 | Realm | [gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0](https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0) |
 | Package | [gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0](https://latest.testnets.gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0) |
-| Web app | [tesserae-kappa.vercel.app](https://tesserae-kappa.vercel.app) |
+| Web app | [tesserae-draw.vercel.app](https://tesserae-draw.vercel.app) |
 | Source | [github.com/topmember-build/tesserae](https://github.com/topmember-build/tesserae) |
 | RPC | `https://rpc.latest.testnets.gno.land:443` |
 

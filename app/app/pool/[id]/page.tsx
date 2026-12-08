@@ -61,7 +61,7 @@ export default async function PoolPage({
             )}
           </span>
           <span>
-            Winners <b>{pool.maxWinners}</b>
+            Slots <b>{pool.maxWinners}</b>
           </span>
           <span>
             Now at <b>{fmtInt(height)}</b>

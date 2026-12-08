@@ -24,7 +24,7 @@ export function PoolRow({ pool, height, index }: { pool: Pool; height: number; i
               : `closed at ${fmtInt(pool.closesAt)}`}
           </span>
           <span className="nowrap">
-            {pool.maxWinners} winner{pool.maxWinners === 1 ? "" : "s"}
+            {pool.maxWinners} winner slot{pool.maxWinners === 1 ? "" : "s"}
           </span>
         </span>
       </span>

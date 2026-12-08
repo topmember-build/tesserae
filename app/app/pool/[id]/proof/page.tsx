@@ -89,7 +89,7 @@ export default async function ProofPage({
             </span>
           ) : null}
           <span>
-            Selected <b>{pool.maxWinners}</b>
+            Slots <b>{pool.maxWinners}</b>
           </span>
         </div>
 
