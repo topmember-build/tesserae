@@ -69,7 +69,23 @@ export async function connect(): Promise<AdenaAccount> {
       "No Gno wallet found. Install Adena, unlock it, and reload this page.",
     );
   }
-  const res = await window.adena!.GetAccount();
+
+  const adena = window.adena!;
+
+  // Adena will answer GetAccount without a site connection, then refuse every
+  // DoContract with "A connection has not been established." The connection is
+  // a separate, explicit approval, so it is requested before anything is signed.
+  if (adena.AddEstablish) {
+    const est = await adena.AddEstablish("Tesserae");
+    const already = /already|established/i.test(est.message ?? "");
+    if (est.status !== "success" && !already) {
+      throw new WalletError(
+        est.message || "the wallet connection was not approved",
+      );
+    }
+  }
+
+  const res = await adena.GetAccount();
   if (res.status !== "success" || !res.data?.address) {
     throw new WalletError(res.message || "wallet did not return an account");
   }
