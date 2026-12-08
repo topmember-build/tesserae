@@ -1,160 +1,393 @@
 # Tesserae
 
-**Provably fair selection.** Entrants commit a secret before the pool closes, reveal it after, and anyone can recompute the draw. No admin key. No redraw. No trust.
+**Provably fair selection for grants, juries, giveaways, and committee seats.**
 
-> A *tessera* was the token Romans used for lots and jury allotment, and the word also means the small tiles that make one mosaic. A hundred entries, one provable picture.
+Tesserae is a Gno.land realm and a Next.js client. A pool fixes its closing
+height when it is created. Entrants join, commit to a secret, and reveal it
+after the close. The winners are the lowest ranked addresses under a seed folded
+from those reveals. The realm can re-run the draw on chain, and the client
+re-runs it in the browser, so a losing entrant can check the result without
+trusting the organiser or the app.
 
-**Live on Onyx testnet (`onyx-1`):**
+No admin key. No redraw. No operator discretion.
 
-- App: https://tesserae-kappa.vercel.app
-- Source: https://github.com/topmember-build/tesserae
-- Realm: https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0
-- Package: https://latest.testnets.gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0
+## Live deployment
 
-Testnets rotate. If those links stop resolving, the source and the deploy
-instructions in `docs/DEPLOY.md` are the durable artifact.
+Tesserae is deployed on the Onyx testnet.
 
----
+| Item | Value |
+|---|---|
+| Network | Onyx, chain id `onyx-1` |
+| Realm | [gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0](https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0) |
+| Package | [gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0](https://latest.testnets.gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0) |
+| Web app | [tesserae-kappa.vercel.app](https://tesserae-kappa.vercel.app) |
+| Source | [github.com/topmember-build/tesserae](https://github.com/topmember-build/tesserae) |
+| RPC | `https://rpc.latest.testnets.gno.land:443` |
+
+The realm page is the primary interface. It is written to stand alone:
+`Render()` prints the pools, the state of each round, the exact command for the
+next step, and a proof page that recomputes the draw on chain.
+
+Testnets rotate. If those links stop resolving, this repository and
+[`docs/DEPLOY.md`](docs/DEPLOY.md) are the durable artifact.
 
 ## The problem
 
-Every giveaway, grant round, jury pick and “random” allocation has the same flaw: you have to trust the person running it. Even with a public spreadsheet, the organiser can reroll until they like the result, and nobody can prove otherwise.
+Most selection processes are a trust problem disguised as a randomness problem.
+A spreadsheet can be replaced after the fact. A "random" button can be pressed
+again. A published seed proves nothing if the organiser could choose it after
+seeing the entries.
 
-Tesserae makes the draw checkable by the loser. That is the entire product.
+Tesserae makes one narrow promise: a losing entrant can recompute the result
+from public state and confirm that it is the only result those entries could
+have produced.
 
-## How a draw works
+That promise needs three properties:
 
-1. **Create** a pool with a title, a closing block height, and a number of winners.
-2. **Enter:** one address, one entry.
-3. **Commit:** each entrant publishes `sha256(secret)` before the pool closes. Their number is now fixed and hidden.
-4. **Reveal:** after the close, each entrant publishes the secret. The chain checks it against the commitment.
-5. **Draw:** the seed is folded from every reveal in entry order; each eligible address gets a rank; the lowest `k` ranks win.
-6. **Verify:** `/pool/<id>/proof` re-runs the draw in your browser from public data, and `Verify(id)` re-runs it on chain. Both must agree, and they do by construction.
+1. **The number is fixed before the entrant sees the others.** A commitment
+   published before the close does that.
+2. **The organiser cannot reroll or edit.** The draw is a one-way state
+   transition, and every input to it is already on chain.
+3. **The result is reproducible.** The seed and the selection are pure
+   functions of public data, published in a package anyone can import.
 
-## Why this has to be on-chain
+## How a round works
 
-Remove the chain and the promise dies. A database is controlled by an operator; a fairness guarantee has to be independent of the party it is protecting you from. That is the definition of the problem. Here the entries, the commitments and the result are all public state, the draw is a pure function of that state, and `Verify()` is callable by anyone forever.
+| Step | Call | Allowed when | What it stores |
+|---|---|---|---|
+| 1. Create | `Create(title, closesAt, maxWinners)` | any time | title, owner, closing height, winner count |
+| 2. Enter | `Enter(id)` | before the close | one entry for the caller |
+| 3. Commit | `Commit(id, commitment)` | before the close | `sha256(secret)`, 32 bytes |
+| 4. Reveal | `Reveal(id, secret)` | after the close, before the draw | the secret, checked against the commitment |
+| 5. Draw | `Draw(id)` | after the close, at least one reveal | the seed and the winner list |
+| 6. Verify | `Verify(id)` or the proof page | after the draw | nothing; it recomputes |
 
-There is no admin function that can edit an entry, change the closing height, or draw twice.
-
-## Architecture
+The arithmetic is deliberately small enough to reimplement:
 
 ```
-┌──────────────────────────┐        ┌──────────────────────────────┐
-│  Next.js app (Vercel)    │        │  gnoweb                      │
-│  create · enter · reveal │        │  the judged, permanent page  │
-│  live entries · proof    │        │  /, /pool/<id>, /pool/<id>/proof
-└────────────┬─────────────┘        └──────────────┬───────────────┘
-             │  qeval (reads) + Adena (writes)     │  Render()
-             └──────────────┬───────────────────────┘
-                            ▼
-              ┌───────────────────────────────┐
-              │  r/tesserae  (stateful realm) │
-              │  pools · entries · draw       │
-              └───────────────┬───────────────┘
-                              │ imports
-              ┌───────────────▼───────────────┐
-              │  p/tesserae/core (stateless)  │
-              │  SeedFrom · Select · Verify   │
-              └───────────────────────────────┘
+commitment  = sha256(secret)
+seed        = sha256(secret_1 || secret_2 || ... || secret_n)
+rank_i      = sha256(seed || address_i)
+winners     = the k smallest rank_i
 ```
 
-The split is deliberate: **packages hold no state in Gno**, so all the fairness logic lives in a pure, importable package, and the realm only stores data and orchestrates. Another realm can import `core` and get the same guarantees.
+The secrets are concatenated in **entry order**, which is public and was fixed
+before the close. The implementation never sorts the entry list and never
+iterates a map, so there is only one possible seed for a given set of reveals.
 
-## Threat model
+The secret is 32 raw bytes. The chain stores and hashes the bytes; the web app
+shows and accepts the 64 character hex encoding. That distinction matters: a
+commitment is `sha256` of the raw file, not of the hex text.
 
-Written down, because a fairness product that hides its weaknesses is not one.
+## What the result proves
 
-| Attack | Today | Roadmap |
+- **Before the close:** the entrant is bound to one secret. They cannot pick a
+  different number after seeing everyone else's.
+- **At the close:** `Enter` and `Commit` revert. The closing height was set at
+  creation and no function can move it.
+- **After the close:** `Reveal` checks `sha256(secret)` against the stored
+  commitment. An entry that never reveals is excluded, because it cannot be
+  proven.
+- **At the draw:** the caller supplies no randomness. The seed comes only from
+  the revealed secrets, so it does not matter who calls `Draw`.
+- **After the draw:** `Drawn` is set once. A second `Draw` reverts. `Verify(id)`
+  recomputes the same list from the same public inputs.
+
+A proof page in the app performs the same recomputation independently and
+compares the result with the published winners. The page computes its verdict
+on the server, so the answer is visible to a reader with JavaScript disabled
+and to a link preview.
+
+## What it does not solve
+
+A fairness product that hides its weaknesses is not a fairness product.
+
+| Problem | Status |
+|---|---|
+| Organiser rerolls | Removed. `Draw` is one-way and entries are immutable after the close. |
+| Organiser closes early | Removed. The closing height is fixed at creation and enforced by every mutator. |
+| Entrant chooses after seeing others | Removed. The commitment is on chain before the close and is checked at reveal. |
+| Last-revealer selective abort | **Still possible.** A final revealer can compute both outcomes, reveal or withhold, and take the better one if they act before anyone draws. Withholding excludes them and changes the seed. This is the main residual bias. |
+| Sybil entries | Not solved. One address is one entry, but testnet addresses are free. An eligibility proof or an allowlist belongs in a fork. |
+| Collusion | Not solved. Commit and reveal prevent a late choice, not an agreement between entrants. |
+| Privacy | Not provided. Entries and revealed secrets are public. Use a high-entropy secret generated by the app, not a password. |
+| Chain or wallet failure | Not removed. The realm is only as available as the network. The published state remains checkable once it exists. |
+
+The last-revealer attack is a real limitation of a reveal-based seed with no
+external beacon. A later version should mix in a future block hash or an
+external randomness beacon, or enforce a reveal deadline with a penalty. That
+work is listed in [Status and next steps](#status-and-next-steps), not claimed
+here.
+
+## System design
+
+```
+Next.js app ─── qeval (reads) ─────────────┐
+     │                                     │
+     └── Adena vm/m_call (writes) ─────┐   │
+                                       ▼   ▼
+                              r/tesserae/v0
+                        pools, entries, draw state
+                                       │ imports
+                                       ▼
+                          p/tesserae/core/v0
+                     SeedFrom, Rank, Select, Verify
+                                       ▲
+                                       │ Render()
+                                   gnoweb
+```
+
+| Component | Responsibility |
+|---|---|
+| `p/tesserae/core` | Stateless package. Owns the commitment hash, the seed fold, the rank function, the selection, and the verification. No chain access. |
+| `r/tesserae` | Stateful realm. Stores pools and entries, enforces the height guards, publishes JSON reads, and renders the gnoweb pages. |
+| `app` | Next.js client. Reads with raw `abci_query` and `vm/qeval`; writes with Adena `vm/m_call`. Reimplements the draw in the browser for an independent proof. |
+| `Render()` | The judged interface. Markdown pages for the pool list, a pool, and its proof, with the exact next command on each page. |
+
+The package and realm split is deliberate. In Gno only realms persist state, so
+the fairness logic can live in a pure package that another realm can import.
+The realm holds data and orchestration, and the part that decides a winner has
+no access to mutable state or to the caller.
+
+The realm is deployed with `private = true`. That does not hide the source. It
+prevents the realm from being imported by another package and allows the owner
+to replace it at the same path while iterating. The `core` package is public and
+importable, because that is the part another project would reuse.
+
+## Why Gno
+
+- The closing clock is chain height, not a server timestamp. Every client reads
+  the same number, and no operator can move it.
+- Pools, commitments, and results are public state. A proof does not depend on
+  an API that can be turned off or rewritten.
+- Realms and packages are separate by construction. The fairness rules live in a
+  pure package; the realm stores data and enforces the guards.
+- `Render()` makes the same state readable as a gnoweb page, so the source of
+  truth is also an interface. The web app is a convenience, not the authority.
+
+## Realm interface
+
+Mutating functions take the realm token first, as Gno requires. Clients call
+them without that argument.
+
+| Function | Arguments | Rules |
 |---|---|---|
-| **Organiser rerolls** | Impossible: `Drawn` is one-way, `Draw` reverts after it is set, entries are immutable after close. | none |
-| **Organiser closes early** | `Enter` reverts once height ≥ `ClosesAt`; the height is fixed at creation and cannot be edited. | none |
-| **Entrant picks a number after seeing others** | Prevented: the commitment is on chain before the close, and `Reveal` must hash to it. | none |
-| **Last-revealer selective abort** | A final revealer can compute both outcomes (reveal vs. withhold) and keep the better one. Withholding removes them, but reshuffles the seed. **This is the real residual attack.** | Mix a future block hash / external beacon into the seed once the runtime exposes one; or require a commit phase with a fixed reveal window and slashing. |
-| **Sybil entries** | One address is one entry, but testnet addresses are free. | Eligibility proofs or an allowlist (`p/moul/addrset`). |
-| **Unrevealed entrants** | Excluded from the draw entirely: an unrevealed entry cannot be proven, so it cannot win. | none |
+| `Create` | `title string`, `closesAt int64`, `maxWinners int` | Title must be non-empty. `closesAt` must be greater than the current height. At least one winner. Returns the new pool id. |
+| `Enter` | `id int` | Before the close only. One entry per address. Reverts after the draw. |
+| `Commit` | `id int`, `commit string` | Before the close only. The string must be exactly 64 hex characters. One commitment per entry. The caller must have entered. |
+| `Reveal` | `id int`, `reveal string` | After the close and before the draw. 64 hex characters. `sha256(reveal)` must equal the commitment. One reveal per entry. |
+| `Draw` | `id int` | After the close. At least one revealed entry. Sets the seed and the winners once. |
+| `Verify` | `id int` | Read only. Returns true only for a drawn pool whose published winners match a fresh recomputation. |
 
-We would rather ship a documented open problem than claim one we do not have.
+Reads used by clients and by gnoweb:
+
+| Function | Returns |
+|---|---|
+| `Count()` | Number of pools. |
+| `Pools()` | Every pool, as Gno values. |
+| `Pool(id)` | One pool, or nil. |
+| `JSON(id)` | One pool as a JSON string, or `{"error":"no such pool"}`. |
+| `JSONAll()` | Every pool as `{"pools":[...]}`. |
+| `Render(path)` | The gnoweb page for the index, a pool, or a pool proof. |
+
+Commits and reveals are strings rather than byte slices because wallets
+disagree about byte encoding in a message call. A hex string has one encoding
+everywhere, and the realm decodes it itself.
+
+A create call from a terminal, using the realm path from your deployment:
+
+```sh
+gnokey maketx call \
+  -pkgpath gno.land/r/<namespace>/tesserae/v0 \
+  -func Create \
+  -args "Tavern launch draw" -args 1717000 -args 3 \
+  -gas-fee 1000000ugnot -gas-wanted 10000000 \
+  -chainid onyx-1 -remote https://rpc.latest.testnets.gno.land:443 <key>
+```
+
+`Render()` prints the same command with the real pool id and closing height
+filled in, so the next step does not have to be assembled by hand.
 
 ## Repository layout
 
 ```
 gno.land/
-  p/tesserae/core/      stateless fairness logic + tests (no chain needed)  -> .../core/v0
-  r/tesserae/           realm: state, mutators, Render(), JSON()           -> .../tesserae/v0
-app/                    Next.js front end, deployed to Vercel
+  p/tesserae/core/
+    core.gno            Hash32, CommitOf, SeedFrom, Rank, Select, Verify
+    core_test.gno       fairness properties, tamper rejection, edge cases
+    gnomod.toml         module gno.land/p/tesserae/core/v0
+  r/tesserae/
+    app.gno             state, mutators, reads, JSON, Render
+    app_test.gno        mutator guards, hex codec, helper tests
+    render_test.gno     gnoweb links and proof text
+    gnomod.toml         module gno.land/r/tesserae/v0, private = true
+
+app/
+  app/                  routes: /, /new, /pool/[id], /pool/[id]/proof, /chain-check
+  components/           the UI: ledger rows, proof panel, wallet actions, motion
   lib/rpc.ts            reads: abci_query -> vm/qeval, no SDK
   lib/wallet.ts         writes: Adena vm/m_call, one function per mutator
-  lib/verify.ts         the draw, re-implemented for the browser
-  lib/mock.ts           reference data for building offline
+  lib/verify.ts         the draw, reimplemented for the browser
+  lib/mock.ts           deterministic reference pools for offline work
+  .env.example          mock and chain mode configuration
+
 docs/
-  DEPLOY.md             the 3-hour gate, then the exact deploy sequence
-  DEMO.md               the 2-minute shot list
-  SUBMISSION.md         links and fallbacks, filled in as you go
+  DEPLOY.md             prerequisites, staging, deploy sequence, Vercel settings
+  DEMO.md               the two-minute recording script
+  SUBMISSION.md         links, evidence, and paste-ready submission fields
+  evidence/             screenshots and captures of the live realm
+
+scripts/
+  stage-deploy.mjs      rewrites module paths for an address namespace
 ```
-
-The realm is deployed `private = true`: the creator can redeploy it at the same
-path while iterating. The *package* is public and immutable, because that is
-the part another project imports.
-
-## The app
-
-Two modes, chosen by `NEXT_PUBLIC_TESSERAE_MODE`:
-
-- **`mock`** (default) renders the product against local reference data. Every
-  drawn pool in it was generated with the realm's own algorithm, so the proof
-  page verifies for real, which is useful before the realm exists and useful if a
-  testnet dies the day judges look.
-- **`chain`** reads the realm over JSON-RPC and writes through Adena. This is
-  the mode that goes on Vercel, because a pool you create has to outlive the
-  browser session.
-
-Reads are plain `abci_query` + `vm/qeval` against the realm's `JSON(id)` /
-`JSONAll()`. No client library, so a breaking release cannot break the app the
-night before judging. `/chain-check` prints the env var, the realm path, the
-node's chain id and the raw query result when something looks wrong.
 
 ## Run it
 
-```sh
-gno test ./gno.land/p/tesserae/core     # pure logic, no chain
-gno test ./gno.land/r/tesserae          # helpers, hex, mutator guards, render links
-gno fmt -diff ./gno.land/p/tesserae/core ./gno.land/r/tesserae
-gnodev .                                # local gnoweb on :8888
+Prerequisites:
 
-cd app
-npm install
-npm run dev                             # mock mode, http://localhost:3000
+- Go 1.25.x and a `gno` CLI that matches the network you target. The tests in
+  this repository were run with gno master at
+  `v0.0.0-20261204112643-4c8ca191a08e`.
+- Node 20 or newer for the app.
+- Adena, set to the same network as the app, for writes.
+
+Run the Gno tests. `GNOROOT` must point at the gno source for your CLI; see
+[`docs/DEPLOY.md`](docs/DEPLOY.md) if the CLI cannot find the standard library.
+
+```sh
+gno test ./gno.land/p/tesserae/core
+gno test ./gno.land/r/tesserae
+gno fmt -diff ./gno.land/p/tesserae/core ./gno.land/r/tesserae
 ```
 
-`NEXT_PUBLIC_TESSERAE_MODE=chain` plus `NEXT_PUBLIC_CHAIN_ID`,
-`NEXT_PUBLIC_RPC`, `NEXT_PUBLIC_REALM_PATH` and (for outbound links)
-`NEXT_PUBLIC_GNOWEB` switches the app to the realm. See
-[`app/.env.example`](app/.env.example).
+Run the app against local reference data. This is the default and needs no
+wallet or network:
 
-### Verified
+```sh
+cd app
+npm install
+npm run dev
+```
 
-On 2026-12-08, with Go 1.25.9 and gno master at
-`v0.0.0-20261204112643-4c8ca191a08e`:
+Run it against the live realm. Copy the example environment file, then set the
+five required values. `NEXT_PUBLIC_REPO_URL` is optional and only adds the
+source link in the footer.
 
-- `gno test` on both packages: 19 tests pass, including the mutator guards,
-  the hex codec, the render links and the tamper rejection.
-- `gno fmt -diff` on both packages: no changes.
-- `npx tsc --noEmit` and `npm run build` in `app`: clean.
-- The read path was run against the live `onyx-1` node, not only a mock:
-  `vm/qeval` returns `("<value>" string)` (and `(true bool)`), and
-  `lib/rpc.ts` strips that envelope. A failing expression returns an ABCI
-  typed error object, which the same module normalizes into a message.
+```sh
+cd app
+cp .env.example .env.local
+```
 
-The realm's deploy-time type check happens on the network's binary, so the
-test suite is the local gate and the first `addpkg` is the second one.
+On Windows, use `copy .env.example .env.local` in the same directory.
+
+```ini
+NEXT_PUBLIC_TESSERAE_MODE=chain
+NEXT_PUBLIC_CHAIN_ID=onyx-1
+NEXT_PUBLIC_RPC=https://rpc.latest.testnets.gno.land:443
+NEXT_PUBLIC_REALM_PATH=gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0
+NEXT_PUBLIC_GNOWEB=https://latest.testnets.gno.land
+NEXT_PUBLIC_REPO_URL=https://github.com/topmember-build/tesserae
+```
+
+Restart the dev server after changing `NEXT_PUBLIC_*` values. Then open
+`/chain-check`: it prints the mode, the RPC, the realm path, the node's chain
+id, the latest height, and the raw `JSONAll()` result.
 
 ## Deploy
 
-See [docs/DEPLOY.md](docs/DEPLOY.md). The short version: the deployment link the judges click is the **testnet realm page**, not the Vercel app.
+The full sequence is in [`docs/DEPLOY.md`](docs/DEPLOY.md). The short version:
 
-That page is written to stand alone. `Render()` prints the pool list, the state of each pool, the exact `gnokey` command for the next step, and a seed-based proof page that recomputes the draw on chain. A judge who never opens the app can run the whole flow from the link.
+1. Stage the package and realm under your address namespace. The realm imports
+   the package, so the package must be published first.
+2. `gnokey maketx addpkg` for the package, then for the realm.
+3. Set the Vercel variables above, with `NEXT_PUBLIC_TESSERAE_MODE=chain`.
+4. Open `/chain-check` and the realm page before submitting either link.
 
-## Scope
+`scripts/stage-deploy.mjs` performs the path rewrite in a copy:
 
-Deliberately not in this build: money, gambling, or paid entry. Pools are free to enter, so the product is a fairness tool rather than a lottery. Anything with stakes belongs in a fork with its own legal review.
+```sh
+node scripts/stage-deploy.mjs --address <your-g1-address>
+```
+
+It rewrites both module paths, the import, and `realmPath`, moves the packages
+to matching directories, drops test files from the staged copy, and prints the
+two exact `addpkg` commands. The source tree is not modified.
+
+## Verification
+
+The repository is checked at three levels: the pure logic, the stateful guards,
+and the live read path.
+
+| Gate | Result |
+|---|---|
+| `gno test ./gno.land/p/tesserae/core` | 9 tests pass |
+| `gno test ./gno.land/r/tesserae` | 10 tests pass |
+| `gno fmt -diff` on both packages | no changes |
+| `npx tsc --noEmit` in `app` | clean |
+| `npm run build` in `app` | clean |
+| Live `vm/qeval` against `onyx-1` | JSON and Render return data; the client unwraps the `("<value>" string)` envelope and normalizes ABCI errors |
+| Mock pool 0 | 5 published winners recomputed from 33 revealed entries of 47, exact match |
+
+The tests include the mutator guards (wrong height, duplicate entry, duplicate
+commit, commitment mismatch, second draw), the hex codec, the gnoweb link
+format, and a tamper case where changing the seed changes the winner list.
+
+They were run with Go 1.25.9 and gno master at
+`v0.0.0-20261204112643-4c8ca191a08e`. Onyx currently runs `v1.8.1-rc.1`; the
+three runtime surfaces this realm uses (`cur.Previous().Address()`, the builtin
+`address`, and `chain/runtime.ChainHeight()`) are present in that tag.
+
+The realm's deploy-time type check happens on the network binary, so `gno test`
+is the local gate and the first `addpkg` is the second one.
+
+## Design decisions
+
+**Heights, not timestamps.** A block height is objective chain state. A server
+clock is not. Every deadline in the realm is an `int64` height, and every guard
+compares against `runtime.ChainHeight()`.
+
+**Hex at the boundary, bytes in the logic.** The core package works on
+`[32]byte`. The realm accepts 64 character hex strings and decodes them once.
+That keeps wallet encoding out of the fairness code.
+
+**Hand-built JSON.** The realm does not depend on an encoder it cannot audit.
+`JSON(id)` and `JSONAll()` write the small object shape the client needs, and
+the client parses it directly.
+
+**A separate browser implementation.** `lib/verify.ts` reimplements the draw
+instead of calling the realm for a verdict. Agreement between the two is the
+point. If the browser code and the realm disagree, the proof page fails, which
+is the correct outcome.
+
+**Mock data generated by the same algorithm.** The default app mode is not
+random placeholder data. Its drawn pools were produced with the realm's rules,
+so the proof page verifies before a testnet exists and still verifies if one
+disappears.
+
+## Status and next steps
+
+Tesserae is live on a testnet and has not been audited. Pools are free to enter.
+There is no money, no paid entry, and no gambling mechanic; anything with stakes
+belongs in a fork with its own legal review.
+
+Known gaps, in the order they matter:
+
+1. Close the last-revealer bias with a future block hash or an external beacon,
+   or enforce a reveal deadline with a penalty.
+2. Add an optional eligibility proof or allowlist for grant and jury rounds.
+3. Publish a second client that reads the realm without the app, to keep the
+   data format honest.
+4. Add a long-running soak test with hundreds of entries and repeated draws.
+
+## Documentation
+
+| File | Purpose |
+|---|---|
+| [`docs/DEPLOY.md`](docs/DEPLOY.md) | Prerequisites, staging, the two `addpkg` commands, Vercel settings, and the post-deploy checks. |
+| [`docs/DEMO.md`](docs/DEMO.md) | The two-minute demo: create, commit, reveal, draw, and the seed edit that changes the winners. |
+| [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Live links, deployment record, evidence list, and paste-ready submission fields. |
+| [`docs/evidence/README.md`](docs/evidence/README.md) | What to capture from the live realm and why. |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
