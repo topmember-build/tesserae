@@ -37,7 +37,7 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | Chain ID | `onyx-1` |
 | RPC | `https://rpc.latest.testnets.gno.land:443` |
 | Gnoweb | `https://latest.testnets.gno.land` |
-| Public repo | pending |
+| Public repo | https://github.com/topmember-build/tesserae |
 | Demo video | pending |
 | Hosted app (Vercel) | https://tesserae-kappa.vercel.app |
 
@@ -90,7 +90,7 @@ treats the loser's check as the product rather than a footnote.
 ## Checklist
 
 - [x] Live deployment on the current testnet
-- [ ] Public repository
+- [x] Public repository
 - [x] Genuine Gno component (one realm **and** one package)
 - [x] README explains what it does and how to use it
 - [ ] Demo video shows it working

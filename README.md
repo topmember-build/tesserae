@@ -7,6 +7,7 @@
 **Live on Onyx testnet (`onyx-1`):**
 
 - App: https://tesserae-kappa.vercel.app
+- Source: https://github.com/topmember-build/tesserae
 - Realm: https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0
 - Package: https://latest.testnets.gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0
 
