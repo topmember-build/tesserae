@@ -4,6 +4,14 @@
 
 > A *tessera* was the token Romans used for lots and jury allotment, and the word also means the small tiles that make one mosaic. A hundred entries, one provable picture.
 
+**Live on Onyx testnet (`onyx-1`):**
+
+- Realm: https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0
+- Package: https://latest.testnets.gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0
+
+Testnets rotate. If those links stop resolving, the source and the deploy
+instructions in `docs/DEPLOY.md` are the durable artifact.
+
 ---
 
 ## The problem

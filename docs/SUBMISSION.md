@@ -12,23 +12,34 @@ this file is the single source of truth for the submission.
 | `gno fmt -diff` on both packages | no changes |
 | `npx tsc --noEmit`, `npm run build` | clean |
 | Read path against `onyx-1` | `vm/qeval` envelope and ABCI error object handled |
-| Testnet deployment | not yet |
+| Testnet deployment | live at height 1714684 |
 
 The Gno tests were run with Go 1.25.9 and gno master at
 `v0.0.0-20261204112643-4c8ca191a08e`. The network currently runs
 `v1.8.1-rc.1`; the APIs used here are present in that tag.
 
+## Deployment record
+
+| Item | Value |
+|---|---|
+| Chain ID | `onyx-1` (Onyx, latest testnet) |
+| Deploy key | `g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf` |
+| Core package tx | `w3WjKbfOe04enyBWY53FEbBkgYGDfKvYip02ryrxNl4=` at height 1714676 |
+| Realm tx | `DZHpPsiMNfKLgnMbGc9LQjVQRQSKTbmEW1Jd2P61930=` at height 1714684 |
+| Gas used | 7,080,173 (core), 34,510,392 (realm) |
+
 ## Links
 
 | Field | Value |
 |---|---|
-| Realm (testnet) | `https://<testnet>.gno.land/r/<your-address>/tesserae/v0` |
-| Package (testnet) | `https://<testnet>.gno.land/p/<your-address>/tesserae/core/v0` |
-| Chain ID | |
-| RPC | |
-| Public repo | |
-| Demo video | |
-| Hosted app (Vercel) | |
+| Realm (testnet) | https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0 |
+| Package (testnet) | https://latest.testnets.gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0 |
+| Chain ID | `onyx-1` |
+| RPC | `https://rpc.latest.testnets.gno.land:443` |
+| Gnoweb | `https://latest.testnets.gno.land` |
+| Public repo | pending |
+| Demo video | pending |
+| Hosted app (Vercel) | pending |
 
 ## Fallbacks on file
 
@@ -78,10 +89,10 @@ treats the loser's check as the product rather than a footnote.
 
 ## Checklist
 
-- [ ] Live deployment on the current testnet
+- [x] Live deployment on the current testnet
 - [ ] Public repository
-- [ ] Genuine Gno component (one realm **and** one package)
-- [ ] README explains what it does and how to use it
+- [x] Genuine Gno component (one realm **and** one package)
+- [x] README explains what it does and how to use it
 - [ ] Demo video shows it working
-- [ ] Name contains no "Gno" prefix
+- [x] Name contains no "Gno" prefix
 - [ ] Not a duplicate of an existing realm (checked against `awesome-gno`)
