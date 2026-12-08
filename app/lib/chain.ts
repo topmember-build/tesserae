@@ -1,0 +1,103 @@
+import { blockHeight, qeval, RpcError } from "./rpc";
+import type { ChainAdapter } from "./adapter";
+import type { Pool } from "./types";
+import * as wallet from "./wallet";
+
+/**
+ * Everything Gno-specific lives here.
+ *
+ * Reads go through qeval on the realm's own JSON(id) / JSONAll(), which are
+ * hand-built on chain for exactly this purpose: one call, one parse, no
+ * markdown scraping and no schema guesswork.
+ */
+
+let me: string | null = null;
+
+function requireAddress(): string {
+  if (!me) throw new Error("Connect your wallet first.");
+  return me;
+}
+
+function parsePools(text: string): Pool[] {
+  const parsed = JSON.parse(text) as { pools?: Pool[] };
+  if (!parsed || !Array.isArray(parsed.pools)) {
+    throw new Error("realm returned an unexpected shape");
+  }
+  return parsed.pools;
+}
+
+export const chainAdapter: ChainAdapter = {
+  mode: "chain",
+
+  async currentHeight() {
+    return blockHeight();
+  },
+
+  async listPools() {
+    const r = await qeval("JSONAll()");
+    if (!r.ok) throw new RpcError(`JSONAll failed: ${r.error}`);
+    return parsePools(r.text);
+  },
+
+  async getPool(id: number) {
+    const r = await qeval(`JSON(${id})`);
+    if (!r.ok) {
+      if (r.error?.includes("no such pool")) return null;
+      throw new RpcError(`JSON(${id}) failed: ${r.error}`);
+    }
+    if (r.text.includes('"error"')) return null;
+    return JSON.parse(r.text) as Pool;
+  },
+
+  async verify(id: number) {
+    const r = await qeval(`Verify(${id})`);
+    if (!r.ok) return false;
+    return r.text.trim() === "true";
+  },
+
+  async create(title, closesAt, maxWinners) {
+    const before = await chainAdapter.listPools().catch(() => [] as Pool[]);
+    await wallet.createPool(requireAddress(), title, closesAt, maxWinners);
+    // The tx is signed in the wallet and lands a block or two later; poll the
+    // realm for the new id rather than inventing one client-side.
+    const want = before.length;
+    for (let i = 0; i < 30; i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const now = await chainAdapter.listPools().catch(() => [] as Pool[]);
+      const fresh = now.find((p) => !before.some((b) => b.id === p.id));
+      if (fresh) return fresh.id;
+      if (now.length > want) return now[now.length - 1].id;
+    }
+    throw new Error("transaction sent, but the new pool has not appeared yet");
+  },
+
+  async enter(id) {
+    await wallet.enterPool(requireAddress(), id);
+  },
+
+  async commit(id, commitment) {
+    await wallet.commitPool(requireAddress(), id, walletHex(commitment));
+  },
+
+  async reveal(id, secret) {
+    await wallet.revealPool(requireAddress(), id, walletHex(secret));
+  },
+
+  async draw(id) {
+    await wallet.drawPool(requireAddress(), id);
+  },
+
+  async connect() {
+    const acct = await wallet.connect();
+    me = acct.address;
+    return me;
+  },
+
+  address() {
+    return me;
+  },
+};
+
+function walletHex(b: Uint8Array): string {
+  return [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+}

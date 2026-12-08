@@ -1,0 +1,46 @@
+import type { Pool } from "./types";
+import { mockAdapter } from "./mock";
+import { chainAdapter } from "./chain";
+
+export interface ChainAdapter {
+  readonly mode: "mock" | "chain";
+
+  /** Current block height. Deadlines are heights, not wall-clock time. */
+  currentHeight(): Promise<number>;
+
+  listPools(): Promise<Pool[]>;
+  getPool(id: number): Promise<Pool | null>;
+  verify(id: number): Promise<boolean>;
+
+  create(title: string, closesAt: number, maxWinners: number): Promise<number>;
+  enter(id: number): Promise<void>;
+  commit(id: number, commitment: Uint8Array): Promise<void>;
+  reveal(id: number, secret: Uint8Array): Promise<void>;
+  draw(id: number): Promise<void>;
+
+  connect(): Promise<string>;
+  address(): string | null;
+}
+
+export const adapter: ChainAdapter =
+  process.env.NEXT_PUBLIC_TESSERAE_MODE === "chain" ? chainAdapter : mockAdapter;
+
+export function realmUrl(): string | null {
+  const path = process.env.NEXT_PUBLIC_REALM_PATH?.trim();
+  if (!path) return null;
+
+  // Prefer an explicit gnoweb origin. The testnet's RPC host and its gnoweb
+  // host do not follow one pattern (rpc.latest.testnets.gno.land serves
+  // latest.testnets.gno.land), so guessing is only the fallback.
+  const explicit = process.env.NEXT_PUBLIC_GNOWEB?.trim();
+  let origin = explicit ? explicit.replace(/\/+$/, "") : "";
+
+  if (!origin) {
+    const rpc = process.env.NEXT_PUBLIC_RPC?.trim();
+    if (!rpc) return null;
+    const host = new URL(rpc).hostname;
+    origin = `https://${host.startsWith("rpc.") ? host.slice(4) : host}`;
+  }
+
+  return `${origin}/${path.replace(/^\//, "")}`;
+}

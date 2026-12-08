@@ -1,0 +1,87 @@
+# Submission record: fill this in and keep it current
+
+Judging runs December 18 to 21. A dead deployment link is a disqualification, so
+this file is the single source of truth for the submission.
+
+## Build status (2026-12-08)
+
+| Gate | Result |
+|---|---|
+| `gno test ./gno.land/p/tesserae/core` | 9 tests pass |
+| `gno test ./gno.land/r/tesserae` | 10 tests pass |
+| `gno fmt -diff` on both packages | no changes |
+| `npx tsc --noEmit`, `npm run build` | clean |
+| Read path against `onyx-1` | `vm/qeval` envelope and ABCI error object handled |
+| Testnet deployment | not yet |
+
+The Gno tests were run with Go 1.25.9 and gno master at
+`v0.0.0-20261204112643-4c8ca191a08e`. The network currently runs
+`v1.8.1-rc.1`; the APIs used here are present in that tag.
+
+## Links
+
+| Field | Value |
+|---|---|
+| Realm (testnet) | `https://<testnet>.gno.land/r/<your-address>/tesserae/v0` |
+| Package (testnet) | `https://<testnet>.gno.land/p/<your-address>/tesserae/core/v0` |
+| Chain ID | |
+| RPC | |
+| Public repo | |
+| Demo video | |
+| Hosted app (Vercel) | |
+
+## Fallbacks on file
+
+- [ ] `docs/evidence/realm-page.png`: full-page screenshot of the live realm
+- [ ] `docs/evidence/realm-page.webm`: 20s screen capture of it rendering
+- [ ] `docs/evidence/proof-page.png`: the proof page showing "matches"
+
+## Short description (DoraHacks field)
+
+> Tesserae is a provably fair selection realm on Gno.land. Entrants commit a
+> secret before a pool closes, reveal it after, and the winner set is a pure
+> function of those reveals, recomputable by anyone. Grants, juries, and
+> community giveaways stop asking people to trust the organiser.
+
+## Paste-ready fields
+
+**Tagline:** Provably fair draws. Entrants commit, reveal, and anyone can recompute the winner.
+
+**Description:**
+Tesserae is a selection realm for the things communities already do by hand:
+grant rounds, jury and committee picks, scholarship slots, and giveaway winners.
+Every entrant commits `sha256(secret)` before the pool closes and reveals the
+secret after. The realm folds the reveals into one seed, ranks each revealed
+address, and takes the lowest ranks. The result is a pure function of public
+state, so a losing entrant can recompute it, and `Verify(id)` re-runs it on
+chain. There is no admin key and no redraw path: the draw is one way.
+
+**How it uses Gno:**
+
+- `r/tesserae` is the stateful realm: pools, entries, commitments, and the
+  drawn result. Five mutators, each guarded by block height, plus JSON reads
+  for clients.
+- `p/tesserae/core` is the stateless package that holds the whole fairness
+  algorithm (`Hash32`, `CommitOf`, `SeedFrom`, `Rank`, `Select`, `Verify`). It
+  touches no chain state, so it can be read and re-run on its own.
+- The realm imports the package instead of copying it. One implementation,
+  nothing to keep in sync.
+- `Render()` publishes the pool list, the state of each pool, the exact
+  command for the next step, and a proof page that recomputes the draw on
+  chain.
+
+**Novelty:** most fairness tools stop at publishing a seed. Tesserae publishes
+the evidence that the number was fixed before the entries were known, and it
+treats the loser's check as the product rather than a footnote.
+
+**Built with:** Gno, TypeScript, Next.js.
+
+## Checklist
+
+- [ ] Live deployment on the current testnet
+- [ ] Public repository
+- [ ] Genuine Gno component (one realm **and** one package)
+- [ ] README explains what it does and how to use it
+- [ ] Demo video shows it working
+- [ ] Name contains no "Gno" prefix
+- [ ] Not a duplicate of an existing realm (checked against `awesome-gno`)

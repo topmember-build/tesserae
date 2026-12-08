@@ -1,0 +1,11 @@
+# Deployment staging, created by scripts/stage-deploy.mjs
+.deploy/
+.deploy-test/
+
+# Local secrets. Never commit a key or a mnemonic.
+*.mnemonic
+secret.bin
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db

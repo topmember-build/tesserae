@@ -1,0 +1,3 @@
+# Workspace marker. Its presence is the signal, not its contents.
+# With this file at the repo root, `gno test` resolves
+# gno.land/p/tesserae/core/v0 from this checkout instead of the network.
