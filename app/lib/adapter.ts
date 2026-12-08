@@ -42,5 +42,9 @@ export function realmUrl(): string | null {
     origin = `https://${host.startsWith("rpc.") ? host.slice(4) : host}`;
   }
 
-  return `${origin}/${path.replace(/^\//, "")}`;
+  // gnoweb serves a realm at /r/... and a package at /p/..., while the realm
+  // path used for qeval starts with gno.land/. That prefix is dropped here, or
+  // the footer links to /gno.land/r/... and 404s.
+  const clean = path.replace(/^\//, "").replace(/^gno\.land\//, "");
+  return `${origin}/${clean}`;
 }
