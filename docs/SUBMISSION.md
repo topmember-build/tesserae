@@ -41,7 +41,7 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | RPC | `https://rpc.latest.testnets.gno.land:443` |
 | Gnoweb | `https://latest.testnets.gno.land` |
 | Public repo | https://github.com/topmember-build/tesserae |
-| Demo video | picture and sound locked in `demo/`, voiceover to record |
+| Demo video | voiceover to record, then publish unlisted |
 | Hosted app (Vercel) | https://tesserae-draw.vercel.app |
 
 ## Before you submit, and during judging
@@ -58,18 +58,8 @@ proof page, the app, the create page, and pool 0.
 If the chain id is no longer `onyx-1`, the testnet rotated. Do not submit a dead
 realm link. Redeploy with `docs/DEPLOY.md`, recreate a pool, commit, reveal and
 draw it, then update the links here. The film's scenes 4 to 6 would then show the
-old chain, so re-record them after pointing the pool URLs in `record.mjs` at the
-new pool:
-
-```sh
-cd demo
-node record.mjs 04-pool 05-proof 06-realm-proof
-node audio.mjs
-node encode.mjs 04-pool 05-proof 06-realm-proof
-node encode.mjs --film
-```
-
-Durations stay the same, so the edit does not move.
+old chain, so re-record those scenes locally against the new pool, in the same
+order and at the same durations. The edit does not move.
 
 ## Fallbacks on file
 

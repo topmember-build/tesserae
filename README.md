@@ -238,7 +238,7 @@ app/
 
 docs/
   DEPLOY.md             prerequisites, staging, deploy sequence, Vercel settings
-  DEMO.md               the two-minute recording script
+  DEMO.md               the 72 second product film, scene by scene
   SUBMISSION.md         links, evidence, and paste-ready submission fields
   evidence/             screenshots and captures of the live realm
 
@@ -395,16 +395,20 @@ Known gaps, in the order they matter:
 | Adena | A Gno wallet that signs `vm/m_call` transactions in the browser. |
 | Block height | The chain's clock. Tesserae deadlines are heights, not timestamps. |
 
+## The demo
+
+A 72 second product film, cut from the live app and the live realm, shows the
+full loop: create, commit, close, reveal, draw, verify. The film is published
+separately, and the link is kept in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
+[`docs/DEMO.md`](docs/DEMO.md) describes it scene by scene.
+
 ## Documentation
 
 | File | Purpose |
 |---|---|
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Prerequisites, staging, the two `addpkg` commands, Vercel settings, and the post-deploy checks. |
-| [`demo/README.md`](demo/README.md) | The demo folder: the full film, the soundtrack, rebuild commands, and house rules. |
-| [`demo/STORYBOARD.md`](demo/STORYBOARD.md) | The 72 second product film: seven scenes, durations, sound, motion, and the voiceover that lands on each. |
-| [`demo/VOICEOVER.md`](demo/VOICEOVER.md) | The exact lines, pronunciation, breathing marks, and audio settings. |
-| [`demo/CLIPCHAMP.md`](demo/CLIPCHAMP.md) | Import the full film, add the voiceover and captions, export, and upload. |
-| [`docs/COMMUNITY-POOL.md`](docs/COMMUNITY-POOL.md) | Run a real multi-entry pool and re-record the two scenes that get stronger with it. |
+| [`docs/DEMO.md`](docs/DEMO.md) | The 72 second product film, what each scene shows, and the one beat that sells it. |
+| [`docs/COMMUNITY-POOL.md`](docs/COMMUNITY-POOL.md) | Run a real multi-entry pool, with the steps and the guards. |
 | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Live links, deployment record, evidence list, and paste-ready submission fields. |
 | [`docs/evidence/README.md`](docs/evidence/README.md) | What to capture from the live realm and why. |
 

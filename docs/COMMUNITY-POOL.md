@@ -1,9 +1,9 @@
-# A community pool for the film
+# A community pool
 
-The live pool in the demo has one entrant. That proves the mechanism, but a draw
-with one eligible address cannot show a winner list changing. A pool with three
-to five real entrants fixes that, and it is the strongest upgrade left before
-the deadline.
+The live demo pool has one entrant. That proves the mechanism, but a draw with
+one eligible address cannot show a winner list changing. A pool with three to
+five real entrants fixes that, and it is the strongest upgrade left before the
+deadline.
 
 Do this only while Onyx is live. If the testnet has rotated, redeploy first with
 `docs/DEPLOY.md`.
@@ -44,22 +44,12 @@ Do this only while Onyx is live. If the testnet has rotated, redeploy first with
 4. Open the realm proof page and confirm the Verification section says "It
    matches."
 
-## 4. Re-record the two scenes
+## 4. If the pool is used for the film
 
-In `demo/record.mjs`, point the pool and proof URLs in scenes 04 and 05 at the
-new pool id. Then:
-
-```sh
-cd demo
-node record.mjs 04-pool 05-proof
-node audio.mjs
-node encode.mjs 04-pool 05-proof
-node encode.mjs --film
-```
-
-The durations do not change, so the edit does not move. Scene 5 can now edit one
-character of the seed on camera: the ranks recompute and the winner list
-changes, which is the most persuasive shot in the film.
+A fuller pool makes the strongest scene in the film: the seed can be edited on
+camera, the ranks recompute, and the winner list really does change. The two pool
+scenes are recorded again locally against the new pool. Every scene keeps its
+duration, so the edit does not move.
 
 ## What not to do
 

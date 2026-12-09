@@ -9,3 +9,6 @@ secret.bin
 # Editor and OS noise
 .DS_Store
 Thumbs.db
+
+# The demo is produced locally and is never published with the repository.
+demo/
