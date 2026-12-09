@@ -44,6 +44,24 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | Demo video | picture locked in `demo/`, voiceover to record |
 | Hosted app (Vercel) | https://tesserae-draw.vercel.app |
 
+## Before you submit, and during judging
+
+Run the live check:
+
+```sh
+node scripts/check-live.mjs
+```
+
+It must print `10/10 checks passed`. It reads the chain id, the realm, the realm
+proof page, the app, the create page, and pool 0.
+
+If the chain id is no longer `onyx-1`, the testnet rotated. Do not submit a dead
+realm link. Redeploy with `docs/DEPLOY.md`, recreate a pool, commit, reveal and
+draw it, then update the links here. The film's scenes 4 to 6 would then show the
+old chain, so re-record them with `node record.mjs 04-pool 05-proof 06-realm-proof`
+and `node encode.mjs` after pointing the pool URLs in `record.mjs` at the new
+pool. Durations stay the same, so the edit does not move.
+
 ## Fallbacks on file
 
 - [x] `docs/evidence/realm-page.png`: full-page screenshot of the live realm
