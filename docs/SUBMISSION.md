@@ -100,4 +100,4 @@ treats the loser's check as the product rather than a footnote.
 - [x] README explains what it does and how to use it
 - [ ] Demo video shows it working
 - [x] Name contains no "Gno" prefix
-- [ ] Not a duplicate of an existing realm (checked against `awesome-gno`)
+- [x] Not a duplicate of an existing realm (checked against `awesome-gno` and GitHub search on 2026-12-09)

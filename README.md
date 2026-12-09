@@ -60,7 +60,7 @@ That promise needs three properties:
 
 | Step | Call | Allowed when | What it stores |
 |---|---|---|---|
-| 1. Create | `Create(title, closesAt, maxWinners)` | any time | title, owner, closing height, winner count |
+| 1. Create | `Create(title, closesAt, maxWinners)` | any time | title, owner, closing height, slot count |
 | 2. Enter | `Enter(id)` | before the close | one entry for the caller |
 | 3. Commit | `Commit(id, commitment)` | before the close | `sha256(secret)`, 32 bytes |
 | 4. Reveal | `Reveal(id, secret)` | after the close, before the draw | the secret, checked against the commitment |
