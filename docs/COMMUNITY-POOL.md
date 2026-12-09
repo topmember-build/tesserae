@@ -52,7 +52,9 @@ new pool id. Then:
 ```sh
 cd demo
 node record.mjs 04-pool 05-proof
+node audio.mjs
 node encode.mjs 04-pool 05-proof
+node encode.mjs --film
 ```
 
 The durations do not change, so the edit does not move. Scene 5 can now edit one
