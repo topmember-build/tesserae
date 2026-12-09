@@ -400,7 +400,8 @@ Known gaps, in the order they matter:
 | File | Purpose |
 |---|---|
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Prerequisites, staging, the two `addpkg` commands, Vercel settings, and the post-deploy checks. |
-| [`docs/DEMO.md`](docs/DEMO.md) | The two-minute demo: create, commit, reveal, draw, and the seed edit that changes the winners. |
+| [`demo/STORYBOARD.md`](demo/STORYBOARD.md) | The 72 second product film: seven scenes, exact durations, and the voiceover that lands on each. |
+| [`demo/CLIPCHAMP.md`](demo/CLIPCHAMP.md) | Import, align, caption, and export the film. |
 | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Live links, deployment record, evidence list, and paste-ready submission fields. |
 | [`docs/evidence/README.md`](docs/evidence/README.md) | What to capture from the live realm and why. |
 

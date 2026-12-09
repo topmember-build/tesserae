@@ -180,7 +180,7 @@ export default async function Home() {
                 {
                   n: "04",
                   t: "Verify",
-                  b: "The proof page re-runs the draw in your browser from public data, and the realm re-runs it on chain. Edit a single character of the seed and the winner list visibly changes.",
+                  b: "The proof page re-runs the draw in your browser from public data, and the realm re-runs it on chain. Edit a single character of the seed and every rank is recomputed.",
                   a: "identical output",
                 },
               ].map((s) => (

@@ -41,7 +41,7 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | RPC | `https://rpc.latest.testnets.gno.land:443` |
 | Gnoweb | `https://latest.testnets.gno.land` |
 | Public repo | https://github.com/topmember-build/tesserae |
-| Demo video | pending |
+| Demo video | picture locked in `demo/`, voiceover to record |
 | Hosted app (Vercel) | https://tesserae-draw.vercel.app |
 
 ## Fallbacks on file

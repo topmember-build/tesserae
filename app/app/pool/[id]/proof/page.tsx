@@ -148,7 +148,7 @@ export default async function ProofPage({
                 <li>The seed came from the revealed secrets, not from an admin.</li>
                 <li>Each address maps to exactly one rank under that seed.</li>
                 <li>The winners are the lowest ranks, not a choice.</li>
-                <li>Editing the seed changes the winners, visibly, above.</li>
+                <li>Editing the seed recomputes every rank, above.</li>
               </ol>
             </div>
 

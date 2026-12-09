@@ -52,10 +52,12 @@ export default async function NewPoolPage() {
               wrong rather than the chain.
             </p>
 
-            <p className="note" style={{ marginTop: 0 }}>
-              Running on preview data? The form is visible, the transaction is not.
-              Switch the app to chain mode with the realm path set.
-            </p>
+            {adapter.mode === "mock" ? (
+              <p className="note" style={{ marginTop: 0 }}>
+                Running on preview data? The form is visible, the transaction is not.
+                Switch the app to chain mode with the realm path set.
+              </p>
+            ) : null}
           </aside>
         </div>
       </div>

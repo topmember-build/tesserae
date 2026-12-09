@@ -81,14 +81,14 @@ export function CreateForm({ height }: { height: number }) {
       </div>
 
       <div className="field">
-        <div className="field__label">Winners</div>
+        <div className="field__label">Slots</div>
         <input
           className="input input--mono"
           value={winners}
           onChange={(e) => setWinners(e.target.value.replace(/[^0-9]/g, ""))}
           inputMode="numeric"
           style={{ width: 100 }}
-          aria-label="Number of winners"
+          aria-label="Number of slots"
         />
         <span className="hint" style={{ display: "block" }}>
           How many addresses are selected, in rank order.
