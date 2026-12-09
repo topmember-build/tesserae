@@ -80,7 +80,8 @@ export function VerifyPanel({
         style={{ marginBottom: 26, opacity: pending ? 0.55 : 1 }}
       >
         <div className="verdict__head">
-          Recomputed in this browser · {eligible.length} ranks
+          Recomputed in this browser · {eligible.length}{" "}
+          {eligible.length === 1 ? "rank" : "ranks"}
         </div>
         <p className="verdict__body">
           {pending

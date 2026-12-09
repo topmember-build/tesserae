@@ -131,7 +131,8 @@ export default async function PoolPage({
                 <div className="label" style={{ marginBottom: 10 }}>Awaiting draw</div>
                 <p style={{ color: "var(--ink-2)", fontSize: 14.5, maxWidth: "58ch" }}>
                   The pool is closed and {fmtInt(revealed)} of{" "}
-                  {fmtInt(pool.entries.length)} entrants have revealed. Once at
+                  {fmtInt(pool.entries.length)}{" "}
+                  {pool.entries.length === 1 ? "entrant has" : "entrants have"} revealed. Once at
                   least one secret is on chain, anyone can call{" "}
                   <span className="mono">Draw</span>. It does not matter who does.
                 </p>
