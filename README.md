@@ -402,6 +402,7 @@ Known gaps, in the order they matter:
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Prerequisites, staging, the two `addpkg` commands, Vercel settings, and the post-deploy checks. |
 | [`demo/STORYBOARD.md`](demo/STORYBOARD.md) | The 72 second product film: seven scenes, exact durations, and the voiceover that lands on each. |
 | [`demo/CLIPCHAMP.md`](demo/CLIPCHAMP.md) | Import, align, caption, and export the film. |
+| [`docs/COMMUNITY-POOL.md`](docs/COMMUNITY-POOL.md) | Run a real multi-entry pool and re-record the two scenes that get stronger with it. |
 | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Live links, deployment record, evidence list, and paste-ready submission fields. |
 | [`docs/evidence/README.md`](docs/evidence/README.md) | What to capture from the live realm and why. |
 
