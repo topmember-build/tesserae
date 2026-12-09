@@ -3,7 +3,7 @@
 Judging runs December 18 to 21. A dead deployment link is a disqualification, so
 this file is the single source of truth for the submission.
 
-## Build status (2026-12-08)
+## Build status (2026-12-09)
 
 | Gate | Result |
 |---|---|
@@ -28,7 +28,7 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | Core package tx | `w3WjKbfOe04enyBWY53FEbBkgYGDfKvYip02ryrxNl4=` at height 1714676 |
 | Realm tx | `DZHpPsiMNfKLgnMbGc9LQjVQRQSKTbmEW1Jd2P61930=` at height 1714684 |
 | Gas used | 7,080,173 (core), 34,510,392 (realm) |
-| First pool | 0, `Tavern launch draw`, closes at height 1716953, 3 winners |
+| First pool | 0, `Tavern launch draw`, closes at height 1716953, 3 slots |
 | First draw | height 1716998, 1 revealed entry, seed `1445449ecffd49670ae83b9dc7d390706fe2ed0e83b872e796ffbe9869d5e75a` |
 
 ## Links
