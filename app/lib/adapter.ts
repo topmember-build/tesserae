@@ -13,10 +13,10 @@ export interface ChainAdapter {
   verify(id: number): Promise<boolean>;
 
   create(title: string, closesAt: number, maxWinners: number): Promise<number>;
-  enter(id: number): Promise<void>;
-  commit(id: number, commitment: Uint8Array): Promise<void>;
-  reveal(id: number, secret: Uint8Array): Promise<void>;
-  draw(id: number): Promise<void>;
+  enter(id: number): Promise<string | null>;
+  commit(id: number, commitment: Uint8Array): Promise<string | null>;
+  reveal(id: number, secret: Uint8Array): Promise<string | null>;
+  draw(id: number): Promise<string | null>;
 
   connect(): Promise<string>;
   address(): string | null;

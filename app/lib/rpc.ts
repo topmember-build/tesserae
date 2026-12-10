@@ -143,6 +143,55 @@ export async function qeval(expr: string): Promise<QevalResult> {
   return { ok: true, text: unwrap(raw) };
 }
 
+export interface TxOutcome {
+  found: boolean;
+  error?: string;
+}
+
+function hexToBase64(hex: string): string {
+  const clean = hex.replace(/^0x/i, "");
+  const bytes = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < bytes.length; i++) {
+    bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+/**
+ * Read a mined transaction's own result.
+ *
+ * Gno includes a failed realm call in a block and still reports success at the
+ * transaction level. The realm's error lives in the response data, so a wallet
+ * receipt is not proof that the write happened. Only the state is.
+ */
+export async function txOutcome(hash: string | null): Promise<TxOutcome> {
+  if (!hash) return { found: false };
+
+  const candidates = [hash];
+  if (/^(0x)?[0-9a-f]{64}$/i.test(hash)) candidates.push(hexToBase64(hash));
+
+  for (const candidate of candidates) {
+    try {
+      const res = (await post("tx", { hash: candidate, prove: false })) as {
+        result?: { tx_result?: { ResponseBase?: { Error?: unknown; Data?: string } } };
+        error?: { message?: string };
+      };
+      if (res.error || !res.result?.tx_result) continue;
+      const base = res.result.tx_result.ResponseBase ?? {};
+      const raw = base.Data ? new TextDecoder().decode(b64decode(base.Data)) : "";
+      const quoted = raw.match(/"((?:[^"\\]|\\.)*)"/);
+      if (quoted) return { found: true, error: quoted[1].replace(/\\"/g, '"') };
+      const err = errString(base.Error);
+      return { found: true, error: err || undefined };
+    } catch {
+      // A node without a tx index cannot answer. Try the other hash form.
+    }
+  }
+  return { found: false };
+}
+
 /** Latest block height. Deadlines are heights, so this is the clock. */
 export async function blockHeight(): Promise<number> {
   const info = (await post("abci_info", {})) as {

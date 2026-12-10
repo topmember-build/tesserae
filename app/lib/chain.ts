@@ -72,19 +72,19 @@ export const chainAdapter: ChainAdapter = {
   },
 
   async enter(id) {
-    await wallet.enterPool(requireAddress(), id);
+    return (await wallet.enterPool(requireAddress(), id)).hash || null;
   },
 
   async commit(id, commitment) {
-    await wallet.commitPool(requireAddress(), id, walletHex(commitment));
+    return (await wallet.commitPool(requireAddress(), id, walletHex(commitment))).hash || null;
   },
 
   async reveal(id, secret) {
-    await wallet.revealPool(requireAddress(), id, walletHex(secret));
+    return (await wallet.revealPool(requireAddress(), id, walletHex(secret))).hash || null;
   },
 
   async draw(id) {
-    await wallet.drawPool(requireAddress(), id);
+    return (await wallet.drawPool(requireAddress(), id)).hash || null;
   },
 
   async connect() {

@@ -30,13 +30,17 @@ Do this only while Onyx is live. If the testnet has rotated, redeploy first with
 > 3. Press **Enter** and sign the transaction. This publishes a commitment, not
 >    your secret.
 > 4. Download the secret file and keep it. Without it you cannot reveal, and an
->    unrevealed entry cannot win.
+>    unrevealed entry cannot win. The app keeps one secret per address, so several
+>    Adena accounts can share a browser without overwriting each other.
 > 5. After height <closing height>, come back to the same page, press **Reveal**,
->    paste the secret, and sign. Do this as soon as the pool closes. Once one
->    reveal is on chain, anyone can call the draw, and an entry that has not
->    revealed by then is out.
+>    and sign. If the secret is not already stored for this address, paste it from
+>    the download first. Do this as soon as the pool closes. Once one reveal is on
+>    chain, anyone can call the draw, and an entry that has not revealed by then is
+>    out.
 >
-> The draw runs once. Anyone can call it after the first reveal.
+> The draw runs once. Anyone can call it after the first reveal. The app only says
+> a transaction is confirmed after the realm itself shows the change, so a wallet
+> receipt is never mistaken for a revealed entry.
 
 ## 3. After the close
 

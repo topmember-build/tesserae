@@ -204,6 +204,7 @@ export const mockAdapter: ChainAdapter = {
     if (!p) throw new Error("no such pool");
     if (p.entries.some((e) => e.addr === (me ?? ME))) throw new Error("already entered");
     p.entries.push({ addr: me ?? ME, committed: false, revealed: false });
+    return null;
   },
 
   async commit(id, commitment) {
@@ -213,6 +214,7 @@ export const mockAdapter: ChainAdapter = {
     if (!e) throw new Error("enter first");
     if (commitment.length !== 32) throw new Error("commitment must be 32 bytes");
     e.committed = true;
+    return null;
   },
 
   async reveal(id, secret) {
@@ -222,6 +224,7 @@ export const mockAdapter: ChainAdapter = {
     if (!e) throw new Error("not entered");
     if (secret.length !== 32) throw new Error("secret must be 32 bytes");
     e.revealed = true;
+    return null;
   },
 
   async draw(id) {
@@ -238,6 +241,7 @@ export const mockAdapter: ChainAdapter = {
     p.seed = seed;
     p.winners = await select(seed, eligible, p.maxWinners);
     p.drawn = true;
+    return null;
   },
 
   async connect() {
