@@ -24,10 +24,12 @@ export function PoolActions({ pool, height }: { pool: Pool; height: number }) {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [secretHex, setSecretHex] = useState<string | null>(null);
+  const [drawArmed, setDrawArmed] = useState(false);
 
   const status = statusOf(pool, height);
   const mine = addr ? pool.entries.find((e) => e.addr === addr) : undefined;
   const revealed = pool.entries.filter((e) => e.revealed).length;
+  const unrevealed = pool.entries.length - revealed;
   const busy = phase === "sending" || phase === "waiting";
   const preview = adapter.mode === "mock";
 
@@ -158,7 +160,13 @@ export function PoolActions({ pool, height }: { pool: Pool; height: number }) {
           <button
             className="btn btn--line"
             disabled={busy || preview || !addr}
-            onClick={() => run(() => adapter.draw(pool.id), "Draw")}
+            onClick={() => {
+              if (unrevealed > 0) {
+                setDrawArmed(true);
+                return;
+              }
+              run(() => adapter.draw(pool.id), "Draw");
+            }}
           >
             Draw winners
           </button>
@@ -183,6 +191,42 @@ export function PoolActions({ pool, height }: { pool: Pool; height: number }) {
           </>
         ) : null}
       </div>
+
+      {drawArmed && unrevealed > 0 && !pool.drawn ? (
+        <div
+          className="panel panel--plain"
+          style={{ marginTop: 16, padding: "16px 18px", borderColor: "var(--accent)" }}
+        >
+          <div className="label" style={{ marginBottom: 8 }}>
+            Draw now?
+          </div>
+          <p style={{ fontSize: 13.5, lineHeight: 1.6, color: "var(--ink-2)", maxWidth: "58ch", marginBottom: 14 }}>
+            {fmtInt(unrevealed)} of {fmtInt(pool.entries.length)}{" "}
+            {unrevealed === 1 ? "entry has" : "entries have"} not revealed. Drawing
+            now excludes {unrevealed === 1 ? "it" : "them"} permanently, and the
+            pool cannot be drawn again. Reveals stay open until someone draws.
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button
+              className="btn"
+              disabled={busy || preview || !addr}
+              onClick={() => {
+                setDrawArmed(false);
+                run(() => adapter.draw(pool.id), "Draw");
+              }}
+            >
+              Draw and exclude {fmtInt(unrevealed)}
+            </button>
+            <button
+              className="btn btn--line"
+              type="button"
+              onClick={() => setDrawArmed(false)}
+            >
+              Wait for reveals
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {mine ? (
         <div style={{ display: "flex", gap: 22, flexWrap: "wrap", marginTop: 18, fontSize: 12.5, color: "var(--muted)" }}>
@@ -227,6 +271,13 @@ export function PoolActions({ pool, height }: { pool: Pool; height: number }) {
         <p style={{ marginTop: 16, fontSize: 12.5, color: "var(--muted)" }}>
           {fmtInt(revealed)} of {fmtInt(pool.entries.length)} entries revealed. Only
           revealed entries can win; anyone may call the draw.
+          {unrevealed > 0 ? (
+            <>
+              {" "}
+              Drawing now would exclude{" "}
+              {unrevealed === 1 ? "the other entry" : `the other ${fmtInt(unrevealed)} entries`}.
+            </>
+          ) : null}
         </p>
       ) : null}
     </div>

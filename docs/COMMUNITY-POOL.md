@@ -14,7 +14,9 @@ Do this only while Onyx is live. If the testnet has rotated, redeploy first with
 2. Choose **Open a pool**.
 3. Title: `Tavern community draw`.
 4. Closing height: `43200` blocks from now, about thirty hours at the current
-   block time. Use `69000` if the group spans more than a day.
+   block time. Use `69000` if the group spans more than a day. Pick a close that
+   lands when every holder can reveal within the hour; a longer close does not
+   help if the reveal happens overnight.
 5. Slots: `3`.
 6. Sign the transaction, then copy the pool URL and the closing height.
 
@@ -30,14 +32,18 @@ Do this only while Onyx is live. If the testnet has rotated, redeploy first with
 > 4. Download the secret file and keep it. Without it you cannot reveal, and an
 >    unrevealed entry cannot win.
 > 5. After height <closing height>, come back to the same page, press **Reveal**,
->    paste the secret, and sign.
+>    paste the secret, and sign. Do this as soon as the pool closes. Once one
+>    reveal is on chain, anyone can call the draw, and an entry that has not
+>    revealed by then is out.
 >
 > The draw runs once. Anyone can call it after the first reveal.
 
 ## 3. After the close
 
 1. Ask every holder to reveal. An entry that never reveals is excluded, by
-   design.
+   design. Wait until every committed entry has revealed before you draw. The
+   app asks for confirmation and names how many would be excluded, but the chain
+   does not stop an early draw, and after a draw those entries can never reveal.
 2. Open the pool and press **Draw**. It does not matter who calls it.
 3. Open **Open the proof**. The verdict should read "Matches the published
    draw."
