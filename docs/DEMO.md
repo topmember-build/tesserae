@@ -42,9 +42,11 @@ depend on the app.
 - Scenes 1, 2, 9 and 10 are rendered from the same type, colour, and grid as the
   app.
 - The soundtrack is synthesized from the interaction cues: paper ticks on the
-  tiles, key clicks while typing, a wooden press on each field, mallets and
-  brass on the draw and the proof, over one quiet drone. No stock music and no
-  stock effects.
+  tiles, key clicks while typing, a wooden press on each field, a brush on
+  every pointer glide and scroll, a graphite scratch as each annotation line
+  draws, mallets and brass on the draw and the proof, over one quiet drone. The
+  drone steps back under each cue so the small sounds stay audible. No stock
+  music and no stock effects.
 - Every scene is performed 1.2x slower than real time and sampled back to true
   30 fps, so there are no held frames and no judder on text. There is no camera
   push in this cut.
