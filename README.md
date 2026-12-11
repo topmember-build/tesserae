@@ -240,7 +240,7 @@ app/
 
 docs/
   DEPLOY.md             prerequisites, staging, deploy sequence, Vercel settings
-  DEMO.md               the 72 second product film, scene by scene
+  DEMO.md               the 120 second product film, scene by scene
   SUBMISSION.md         links, evidence, and paste-ready submission fields
   evidence/             screenshots and captures of the live realm
 
@@ -401,17 +401,18 @@ Known gaps, in the order they matter:
 
 ## The demo
 
-A 72 second product film, cut from the live app and the live realm, shows the
-full loop: create, commit, close, reveal, draw, verify. The film is published
-separately, and the link is kept in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
-[`docs/DEMO.md`](docs/DEMO.md) describes it scene by scene.
+A 120 second product film, cut from the live app and the live realm, explains
+why the product exists, then shows the full loop: create, commit, close, reveal,
+draw, verify. The film is published separately, and the link is kept in
+[`docs/SUBMISSION.md`](docs/SUBMISSION.md). [`docs/DEMO.md`](docs/DEMO.md)
+describes it scene by scene.
 
 ## Documentation
 
 | File | Purpose |
 |---|---|
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | Prerequisites, staging, the two `addpkg` commands, Vercel settings, and the post-deploy checks. |
-| [`docs/DEMO.md`](docs/DEMO.md) | The 72 second product film, what each scene shows, and the one beat that sells it. |
+| [`docs/DEMO.md`](docs/DEMO.md) | The 120 second product film, what each scene shows, and the one beat that sells it. |
 | [`docs/COMMUNITY-POOL.md`](docs/COMMUNITY-POOL.md) | Run a real multi-entry pool, with the steps and the guards. |
 | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Live links, deployment record, evidence list, and paste-ready submission fields. |
 | [`docs/evidence/README.md`](docs/evidence/README.md) | What to capture from the live realm and why. |

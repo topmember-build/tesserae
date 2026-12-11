@@ -202,7 +202,7 @@ export function PoolActions({ pool, height }: { pool: Pool; height: number }) {
       ) : null}
 
       <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginTop: 18 }}>
-        {!addr && !preview ? (
+        {!addr && !preview && !pool.drawn ? (
           <button className="btn" disabled={busy} onClick={connect}>
             Connect wallet <span className="btn__arr" aria-hidden>→</span>
           </button>

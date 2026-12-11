@@ -14,8 +14,9 @@ this file is the single source of truth for the submission.
 | Read path against `onyx-1` | `vm/qeval` envelope and ABCI error object handled |
 | Testnet deployment | live at height 1714684 |
 | First live draw | pool 0 drawn at height 1716998, `Verify(0)` returns true |
-| Demo pool | pool 2, 5 entries, 3 slots, closed at height 1756591, 5 of 5 revealed |
-| Demo draw | pool 2 drawn at height 1774865, `Verify(2)` returns true |
+| Demo pools | pool 1 `Tarven Bounty`, 5 entries, 1 revealed; pool 2 `Tavern December draw`, 5 of 5 revealed, 3 slots |
+| Demo draws | pool 1 closes at 1736209, 1 of 3 filled; pool 2 drawn at height 1774865, `Verify(2)` returns true |
+| Demo film | 120s, 1920x1080, 30 fps, ten scenes, original soundtrack, voiceover to record |
 | Read path outage | pages fall back to the chain state read on 2026-12-11 at height 1779273, with a banner naming the fallback |
 
 The Gno tests were run with Go 1.25.9 and gno master at
@@ -33,6 +34,7 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | Gas used | 7,080,173 (core), 34,510,392 (realm) |
 | First pool | 0, `Tavern launch draw`, closes at height 1716953, 3 slots |
 | First draw | height 1716998, 1 revealed entry, seed `1445449ecffd49670ae83b9dc7d390706fe2ed0e83b872e796ffbe9869d5e75a` |
+| Demo pool 1 | `Tarven Bounty`, closes at height 1736209, 5 entries, 1 revealed, 1 of 3 slots filled, seed `b3c4822c979d6bc762cc269178ef1ee31576778540d34e51101d72d49321a9d9` |
 | Demo pool | 2, `Tavern December draw`, closes at height 1756591, 5 entries, 3 slots |
 | Demo draw | height 1774865, seed `2cbc036326be3c2d7acd93a1667d348705710fd5c5136ee00ff3a7168cdd27bb` |
 | Demo winners | `g1kea90vuhq6x6g8qj39wmegymq6x5a0w2zu5ll5`, `g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf`, `g1eds6st5uflh363eh5sqcm9qhjqmqd6zft5t9k6` |
@@ -63,7 +65,7 @@ proof page, the app, the create page, and pool 2.
 
 If the chain id is no longer `onyx-1`, the testnet rotated. Do not submit a dead
 realm link. Redeploy with `docs/DEPLOY.md`, recreate a pool, commit, reveal and
-draw it, then update the links here. The film's scenes 4 to 6 would then show the
+draw it, then update the links here. The film's scenes 3 to 8 would then show the
 old chain, so re-record those scenes locally against the new pool, in the same
 order and at the same durations. The edit does not move.
 
