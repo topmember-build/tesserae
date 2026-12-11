@@ -14,8 +14,8 @@ The film is published separately, and the link is kept in
 | 1 | 0:00 | The tessera mark assembles, the wordmark rises, the strapline appears. |
 | 2 | 0:07 | The live app home, scrolling from the headline to the pool list and the method. |
 | 3 | 0:16 | The create form: a title, a closing height, and three slots. Nothing is submitted. |
-| 4 | 0:27 | Pool 0, already drawn on chain: the entries table, the seed, and the selected address. |
-| 5 | 0:39 | The browser proof, recomputing the draw from public data and matching the published result. |
+| 4 | 0:27 | Pool 2, already drawn on chain: five entries, three slots, the seed, and the selected addresses. |
+| 5 | 0:39 | The browser proof, recomputing the draw from public data, editing the seed to flip the winners, then restoring it. |
 | 6 | 0:54 | The realm proof page in gnoweb, with the same seed, winners, and verdict on chain. |
 | 7 | 1:04 | The end card: wordmark, the app link, and the repository link. |
 
@@ -23,8 +23,10 @@ The film is published separately, and the link is kept in
 
 The proof is the product. The browser and the realm reach the same winner from
 the same public inputs, so a losing entrant can check the result without
-trusting the organiser or this app. Scene 5 does that in the browser; scene 6
-does it in gnoweb, on state that does not depend on the app.
+trusting the organiser or this app. Scene 5 edits one character of the seed
+on camera, so the winner list visibly changes, then restores it and the
+published draw returns. Scene 6 does the same recompute in gnoweb, on state
+that does not depend on the app.
 
 ## How it was made
 

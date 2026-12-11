@@ -3,7 +3,7 @@
 Judging runs December 18 to 21. A dead deployment link is a disqualification, so
 this file is the single source of truth for the submission.
 
-## Build status (2026-12-09)
+## Build status (2026-12-11)
 
 | Gate | Result |
 |---|---|
@@ -14,6 +14,8 @@ this file is the single source of truth for the submission.
 | Read path against `onyx-1` | `vm/qeval` envelope and ABCI error object handled |
 | Testnet deployment | live at height 1714684 |
 | First live draw | pool 0 drawn at height 1716998, `Verify(0)` returns true |
+| Demo pool | pool 2, 5 entries, 3 slots, closed at height 1756591, 5 of 5 revealed |
+| Demo draw | pool 2 drawn at height 1774865, `Verify(2)` returns true |
 
 The Gno tests were run with Go 1.25.9 and gno master at
 `v0.0.0-20261204112643-4c8ca191a08e`. The network currently runs
@@ -30,6 +32,9 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | Gas used | 7,080,173 (core), 34,510,392 (realm) |
 | First pool | 0, `Tavern launch draw`, closes at height 1716953, 3 slots |
 | First draw | height 1716998, 1 revealed entry, seed `1445449ecffd49670ae83b9dc7d390706fe2ed0e83b872e796ffbe9869d5e75a` |
+| Demo pool | 2, `Tavern December draw`, closes at height 1756591, 5 entries, 3 slots |
+| Demo draw | height 1774865, seed `2cbc036326be3c2d7acd93a1667d348705710fd5c5136ee00ff3a7168cdd27bb` |
+| Demo winners | `g1kea90vuhq6x6g8qj39wmegymq6x5a0w2zu5ll5`, `g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf`, `g1eds6st5uflh363eh5sqcm9qhjqmqd6zft5t9k6` |
 
 ## Links
 
@@ -53,7 +58,7 @@ node scripts/check-live.mjs
 ```
 
 It must print `10/10 checks passed`. It reads the chain id, the realm, the realm
-proof page, the app, the create page, and pool 0.
+proof page, the app, the create page, and pool 2.
 
 If the chain id is no longer `onyx-1`, the testnet rotated. Do not submit a dead
 realm link. Redeploy with `docs/DEPLOY.md`, recreate a pool, commit, reveal and
@@ -62,6 +67,9 @@ old chain, so re-record those scenes locally against the new pool, in the same
 order and at the same durations. The edit does not move.
 
 ## Fallbacks on file
+
+The screenshots below are from pool 0, kept as an earlier fallback. The demo
+film and the judged links use pool 2.
 
 - [x] `docs/evidence/realm-page.png`: full-page screenshot of the live realm
 - [x] `docs/evidence/pool-drawn.png`: pool 0 after the draw, with winner and seed

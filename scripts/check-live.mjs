@@ -2,10 +2,10 @@
 // Run: node scripts/check-live.mjs
 const REALM =
   "https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0";
-const PROOF = REALM + ":pool/0/proof";
+const PROOF = REALM + ":pool/2/proof";
 const APP = "https://tesserae-draw.vercel.app";
 const CREATE = APP + "/new";
-const POOL = APP + "/pool/0";
+const POOL = APP + "/pool/2";
 const RPC = "https://rpc.latest.testnets.gno.land/status";
 
 const checks = [];
@@ -14,15 +14,28 @@ function record(name, ok, detail) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? `: ${detail}` : ""}`);
 }
 
-async function get(url, timeout = 30000) {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), timeout);
-  try {
-    const r = await fetch(url, { signal: c.signal, redirect: "follow" });
-    return { status: r.status, text: await r.text() };
-  } finally {
-    clearTimeout(t);
+// The public node and the app both hiccup. A 502 or a cold start is not a
+// failed submission, so each URL gets three tries and a generous timeout.
+async function get(url, timeout = 60000, attempts = 3) {
+  let last;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), timeout);
+    try {
+      const r = await fetch(url, { signal: c.signal, redirect: "follow" });
+      const text = await r.text();
+      if (r.status < 500) return { status: r.status, text };
+      last = new Error(`HTTP ${r.status}`);
+    } catch (err) {
+      last = err;
+    } finally {
+      clearTimeout(t);
+    }
+    if (attempt < attempts) {
+      await new Promise((r) => setTimeout(r, 800 * attempt));
+    }
   }
+  throw last;
 }
 
 try {
@@ -39,8 +52,8 @@ try {
   record("realm page loads", realm.status === 200, `HTTP ${realm.status}`);
   record(
     "realm still has the demo pool",
-    realm.text.includes("Tavern launch draw"),
-    "first pool present",
+    realm.text.includes("Tavern December draw"),
+    "drawn demo pool present",
   );
 } catch (err) {
   record("realm page loads", false, String(err));
@@ -74,13 +87,17 @@ try {
 }
 
 try {
-  const pool = await get(POOL);
+  const drawn = (text) =>
+    text.includes("Settled") && text.includes("Selected, in rank order");
+  let pool = await get(POOL);
+  // A single failed chain read renders an error panel with a 200. Refetch
+  // once before calling the judged page broken.
+  if (!drawn(pool.text)) {
+    await new Promise((r) => setTimeout(r, 1200));
+    pool = await get(POOL);
+  }
   record("app pool page loads", pool.status === 200, `HTTP ${pool.status}`);
-  record(
-    "app pool shows a drawn result",
-    pool.text.includes("Settled") && pool.text.includes("Selected, in rank order"),
-    "",
-  );
+  record("app pool shows a drawn result", drawn(pool.text), "");
 } catch (err) {
   record("app pool page loads", false, String(err));
 }

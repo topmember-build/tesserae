@@ -16,6 +16,17 @@ export function CreateForm({ height }: { height: number }) {
   const blocksNum = Number(blocks);
   const winnersNum = Number(winners);
   const closesAt = height + (Number.isFinite(blocksNum) ? blocksNum : 0);
+  const minutes = (blocksNum * 2.5) / 60;
+  const span =
+    !Number.isFinite(minutes) || minutes <= 0
+      ? null
+      : minutes < 1
+        ? "under a minute"
+        : minutes < 90
+          ? `${Math.round(minutes)} minutes`
+          : minutes < 36 * 60
+            ? `${Math.round(minutes / 60)} hours`
+            : `${Math.round(minutes / 1440)} days`;
 
   const valid =
     title.trim().length > 0 &&
@@ -75,8 +86,8 @@ export function CreateForm({ height }: { height: number }) {
         </div>
         <span className="hint" style={{ display: "block" }}>
           A height, not a date: the chain cannot lie about it and no admin can move
-          it afterwards. 21,600 blocks is about fifteen hours at the current
-          testnet block time; a few hundred blocks is a quick round.
+          it afterwards.{span ? ` That is ${span} from now at the current testnet block time.` : ""}{" "}
+          A few hundred blocks is a quick round.
         </span>
       </div>
 

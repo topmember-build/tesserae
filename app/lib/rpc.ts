@@ -8,7 +8,9 @@
  * Writes are not here: they need a signing wallet, and that is lib/wallet.ts.
  */
 
-const DEFAULT_TIMEOUT = 15_000;
+const DEFAULT_TIMEOUT = 12_000;
+const ATTEMPTS = 3;
+const RETRY_MS = 400;
 
 export class RpcError extends Error {
   constructor(
@@ -32,28 +34,47 @@ async function post(method: string, params: unknown): Promise<unknown> {
   const url = rpcUrl();
   if (!url) throw new RpcError("NEXT_PUBLIC_RPC is not set");
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT);
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      signal: ctrl.signal,
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      throw new RpcError(`${method}: HTTP ${res.status}`, await res.text());
+  // A single slow or failed read used to blank the whole page. The node is
+  // public and occasionally hiccups, so a transient failure is retried before
+  // the reader is told the chain did not answer.
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT);
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        // The public node sits behind a load balancer that does not flush a
+        // keep-alive JSON response to Node's fetch. Closing the connection per
+        // read takes 0.3s where keep-alive waits until the socket times out.
+        headers: { "content-type": "application/json", connection: "close" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: ctrl.signal,
+        cache: "no-store",
+      });
+      if (res.status >= 500) {
+        lastError = new RpcError(`${method}: HTTP ${res.status}`, await res.text());
+      } else if (!res.ok) {
+        throw new RpcError(`${method}: HTTP ${res.status}`, await res.text());
+      } else {
+        return await res.json();
+      }
+    } catch (e) {
+      if (e instanceof RpcError && !/HTTP 5\d\d/.test(e.message)) throw e;
+      lastError = e;
+    } finally {
+      clearTimeout(timer);
     }
-    return await res.json();
-  } catch (e) {
-    if (e instanceof RpcError) throw e;
-    throw new RpcError(
-      `${method}: ${e instanceof Error ? e.message : "request failed"}`,
-    );
-  } finally {
-    clearTimeout(timer);
+    if (attempt < ATTEMPTS) {
+      await new Promise((r) => setTimeout(r, RETRY_MS * attempt));
+    }
   }
+
+  throw lastError instanceof RpcError
+    ? lastError
+    : new RpcError(
+        `${method}: ${lastError instanceof Error ? lastError.message : "request failed"}`,
+      );
 }
 
 function b64decode(s: string): Uint8Array {
