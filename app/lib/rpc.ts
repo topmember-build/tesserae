@@ -12,6 +12,10 @@ const DEFAULT_TIMEOUT = 12_000;
 const ATTEMPTS = 3;
 const RETRY_MS = 400;
 
+// After a node fails every attempt, stop paying the full timeout on each
+// request for a short while. The pages already have a snapshot fallback.
+let downUntil = 0;
+
 export class RpcError extends Error {
   constructor(
     message: string,
@@ -37,6 +41,7 @@ async function post(
 ): Promise<unknown> {
   const url = rpcUrl();
   if (!url) throw new RpcError("NEXT_PUBLIC_RPC is not set");
+  if (Date.now() < downUntil) throw new RpcError(`${method}: node is not answering`);
 
   // A single slow or failed read used to blank the whole page. The node is
   // public and occasionally hiccups, so a transient failure is retried before
@@ -77,6 +82,7 @@ async function post(
     }
   }
 
+  downUntil = Date.now() + 20_000;
   throw lastError instanceof RpcError
     ? lastError
     : new RpcError(
@@ -251,7 +257,7 @@ export interface NodeStatus {
 /** One call for a diagnostics page: is the node up, and which chain is it? */
 export async function nodeStatus(): Promise<NodeStatus> {
   try {
-    const st = (await post("status", {})) as {
+    const st = (await post("status", {}, { attempts: 2, timeout: 5000 })) as {
       result?: { node_info?: { network?: string }; sync_info?: { latest_block_height?: string } };
     };
     return {
