@@ -3,6 +3,7 @@ import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google"
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { NodeBanner } from "@/components/NodeBanner";
 import { realmUrl } from "@/lib/adapter";
 
 const serif = Instrument_Serif({
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <Header realm={realm} preview={preview} />
+        {preview ? null : <NodeBanner realm={realm} />}
         <main id="top">{children}</main>
         <Footer realm={realm} repo={repo} />
       </body>

@@ -3,6 +3,7 @@ import { adapter, realmUrl } from "@/lib/adapter";
 import { nodeStatus, qeval, realmPath, rpcUrl } from "@/lib/rpc";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 /**
  * The page you open when nothing renders.

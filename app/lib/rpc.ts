@@ -30,17 +30,24 @@ export function realmPath(): string | null {
   return process.env.NEXT_PUBLIC_REALM_PATH?.trim() || null;
 }
 
-async function post(method: string, params: unknown): Promise<unknown> {
+async function post(
+  method: string,
+  params: unknown,
+  opts: { attempts?: number; timeout?: number } = {},
+): Promise<unknown> {
   const url = rpcUrl();
   if (!url) throw new RpcError("NEXT_PUBLIC_RPC is not set");
 
   // A single slow or failed read used to blank the whole page. The node is
   // public and occasionally hiccups, so a transient failure is retried before
-  // the reader is told the chain did not answer.
+  // the reader is told the chain did not answer. Reads use a shorter budget:
+  // a page render cannot wait on a dead node, it has to fall back.
+  const attempts = opts.attempts ?? ATTEMPTS;
+  const timeout = opts.timeout ?? DEFAULT_TIMEOUT;
   let lastError: unknown;
-  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), DEFAULT_TIMEOUT);
+    const timer = setTimeout(() => ctrl.abort(), timeout);
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -65,7 +72,7 @@ async function post(method: string, params: unknown): Promise<unknown> {
     } finally {
       clearTimeout(timer);
     }
-    if (attempt < ATTEMPTS) {
+    if (attempt < attempts) {
       await new Promise((r) => setTimeout(r, RETRY_MS * attempt));
     }
   }
@@ -140,7 +147,11 @@ export async function qeval(expr: string): Promise<QevalResult> {
 
   const expression = `${pkg}.${expr}`;
   const data = btoa(expression);
-  const res = (await post("abci_query", { path: "vm/qeval", data })) as {
+  const res = (await post(
+    "abci_query",
+    { path: "vm/qeval", data },
+    { attempts: 2, timeout: 5000 },
+  )) as {
     result?: { response?: { ResponseBase?: { Error?: unknown; Log?: unknown; Data?: string } } };
     error?: { message?: string };
   };
@@ -215,13 +226,13 @@ export async function txOutcome(hash: string | null): Promise<TxOutcome> {
 
 /** Latest block height. Deadlines are heights, so this is the clock. */
 export async function blockHeight(): Promise<number> {
-  const info = (await post("abci_info", {})) as {
+  const info = (await post("abci_info", {}, { attempts: 2, timeout: 5000 })) as {
     result?: { response?: { last_block_height?: string | number } };
   };
   const h = info.result?.response?.last_block_height;
   if (h !== undefined) return Number(h);
 
-  const st = (await post("status", {})) as {
+  const st = (await post("status", {}, { attempts: 2, timeout: 5000 })) as {
     result?: { sync_info?: { latest_block_height?: string } };
   };
   const h2 = st.result?.sync_info?.latest_block_height;

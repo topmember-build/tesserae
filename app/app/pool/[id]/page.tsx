@@ -10,6 +10,7 @@ import { blocksUntil, fmtInt, shortHex } from "@/lib/format";
 import { statusOf } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export default async function PoolPage({
   params,

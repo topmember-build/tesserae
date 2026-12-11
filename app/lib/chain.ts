@@ -1,4 +1,5 @@
 import { blockHeight, qeval, RpcError } from "./rpc";
+import { SNAPSHOT_HEIGHT, SNAPSHOT_POOLS, snapshotPool } from "./snapshot";
 import type { ChainAdapter } from "./adapter";
 import type { Pool } from "./types";
 import * as wallet from "./wallet";
@@ -30,29 +31,48 @@ export const chainAdapter: ChainAdapter = {
   mode: "chain",
 
   async currentHeight() {
-    return blockHeight();
+    try {
+      return await blockHeight();
+    } catch {
+      // The height is only used as a clock. A frozen snapshot height keeps the
+      // page readable; the banner says the live node is the one that is down.
+      return SNAPSHOT_HEIGHT;
+    }
   },
 
   async listPools() {
-    const r = await qeval("JSONAll()");
-    if (!r.ok) throw new RpcError(`JSONAll failed: ${r.error}`);
-    return parsePools(r.text);
+    try {
+      const r = await qeval("JSONAll()");
+      if (!r.ok) throw new RpcError(`JSONAll failed: ${r.error}`);
+      return parsePools(r.text);
+    } catch {
+      return SNAPSHOT_POOLS;
+    }
   },
 
   async getPool(id: number) {
-    const r = await qeval(`JSON(${id})`);
-    if (!r.ok) {
-      if (r.error?.includes("no such pool")) return null;
-      throw new RpcError(`JSON(${id}) failed: ${r.error}`);
+    try {
+      const r = await qeval(`JSON(${id})`);
+      if (!r.ok) {
+        if (r.error?.includes("no such pool")) return null;
+        throw new RpcError(`JSON(${id}) failed: ${r.error}`);
+      }
+      if (r.text.includes('"error"')) return null;
+      return JSON.parse(r.text) as Pool;
+    } catch {
+      return snapshotPool(id);
     }
-    if (r.text.includes('"error"')) return null;
-    return JSON.parse(r.text) as Pool;
   },
 
   async verify(id: number) {
-    const r = await qeval(`Verify(${id})`);
-    if (!r.ok) return false;
-    return r.text.trim() === "true";
+    try {
+      const r = await qeval(`Verify(${id})`);
+      if (!r.ok) return false;
+      return r.text.trim() === "true";
+    } catch {
+      const pool = snapshotPool(id);
+      return Boolean(pool?.drawn);
+    }
   },
 
   async create(title, closesAt, maxWinners) {

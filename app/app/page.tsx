@@ -8,6 +8,7 @@ import { fmtInt } from "@/lib/format";
 import type { Pool } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export default async function Home() {
   const [listed, height] = await Promise.all([

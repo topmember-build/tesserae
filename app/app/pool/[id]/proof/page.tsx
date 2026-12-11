@@ -8,6 +8,7 @@ import { fmtInt, shortHex } from "@/lib/format";
 import { verifyPool } from "@/lib/verify";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export default async function ProofPage({
   params,

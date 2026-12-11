@@ -5,6 +5,7 @@ import { adapter } from "@/lib/adapter";
 import { fmtInt } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 export default async function NewPoolPage() {
   const height = await adapter.currentHeight().catch(() => 0);
