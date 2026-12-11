@@ -16,6 +16,7 @@ this file is the single source of truth for the submission.
 | First live draw | pool 0 drawn at height 1716998, `Verify(0)` returns true |
 | Demo pool | pool 2, 5 entries, 3 slots, closed at height 1756591, 5 of 5 revealed |
 | Demo draw | pool 2 drawn at height 1774865, `Verify(2)` returns true |
+| Read path outage | pages fall back to the chain state read on 2026-12-11 at height 1779273, with a banner naming the fallback |
 
 The Gno tests were run with Go 1.25.9 and gno master at
 `v0.0.0-20261204112643-4c8ca191a08e`. The network currently runs
