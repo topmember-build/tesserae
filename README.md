@@ -15,7 +15,7 @@ No admin key. No redraw. No operator discretion.
 
 [A two minute demo](https://youtu.be/9yyj8jsYdjI) follows one pool from creation
 to a verified draw on the Onyx testnet, including the browser proof and the
-realm's own recompute. The scene list, sound design and recording notes are in
+realm's own recompute. The scene list and the sound design are in
 [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Live deployment
