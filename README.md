@@ -15,7 +15,8 @@ No admin key. No redraw. No operator discretion.
 
 [A two minute demo](https://youtu.be/9yyj8jsYdjI) follows one pool from creation
 to a verified draw on the Onyx testnet, including the browser proof and the
-realm's own recompute.
+realm's own recompute. The scene list, sound design and recording notes are in
+[`docs/DEMO.md`](docs/DEMO.md).
 
 ## Live deployment
 
@@ -27,6 +28,7 @@ Tesserae is deployed on the Onyx testnet.
 | Realm | [gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0](https://latest.testnets.gno.land/r/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/v0) |
 | Package | [gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0](https://latest.testnets.gno.land/p/g1uz4urwaw5kygywjn3a4w4wd0r78yg768u2nmlf/tesserae/core/v0) |
 | Web app | [tesserae-draw.vercel.app](https://tesserae-draw.vercel.app) |
+| Proof from the film | [tesserae-draw.vercel.app/pool/2/proof](https://tesserae-draw.vercel.app/pool/2/proof) |
 | Source | [github.com/topmember-build/tesserae](https://github.com/topmember-build/tesserae) |
 | RPC | `https://rpc.latest.testnets.gno.land:443` |
 
@@ -36,6 +38,9 @@ next step, and a proof page that recomputes the draw on chain.
 
 Testnets rotate. If those links stop resolving, this repository and
 [`docs/DEPLOY.md`](docs/DEPLOY.md) are the durable artifact.
+
+If the read path is down, the app renders a fallback state captured at a named
+height and says so in a banner, rather than showing invented data.
 
 ![The Tesserae realm index on Onyx, with one drawn pool](docs/evidence/realm-page.png)
 
@@ -247,11 +252,13 @@ app/
 docs/
   DEPLOY.md             prerequisites, staging, deploy sequence, Vercel settings
   DEMO.md               the 120 second product film, scene by scene
+  COMMUNITY-POOL.md     running a real multi-entry pool, with the guards
   SUBMISSION.md         links, evidence, and paste-ready submission fields
   evidence/             screenshots and captures of the live realm
 
 scripts/
   stage-deploy.mjs      rewrites module paths for an address namespace
+  check-live.mjs        checks the live realm, the proof and the app in one run
 ```
 
 ## Run it
@@ -328,8 +335,8 @@ two exact `addpkg` commands. The source tree is not modified.
 
 ## Verification
 
-The repository is checked at three levels: the pure logic, the stateful guards,
-and the live read path.
+The repository is checked at four levels: the pure logic, the stateful guards,
+the live read path, and the deployed pages.
 
 | Gate | Result |
 |---|---|
@@ -339,6 +346,7 @@ and the live read path.
 | `npx tsc --noEmit` in `app` | clean |
 | `npm run build` in `app` | clean |
 | Live `vm/qeval` against `onyx-1` | JSON and Render return data; the client unwraps the `("<value>" string)` envelope and normalizes ABCI errors |
+| `node scripts/check-live.mjs` | 10 of 10 checks pass on 2026-12-12: chain id, realm page, realm proof, app home, create page, demo pool |
 | Mock pool 0 | 5 published winners recomputed from 33 revealed entries of 47, exact match |
 
 The tests include the mutator guards (wrong height, duplicate entry, duplicate
@@ -379,9 +387,10 @@ disappears.
 
 ## Status and next steps
 
-Tesserae is live on a testnet and has not been audited. Pools are free to enter.
-There is no money, no paid entry, and no gambling mechanic; anything with stakes
-belongs in a fork with its own legal review.
+Tesserae was built for the Gnome Tavern hackathon on Gno.land. It is live on the
+Onyx testnet and has not been audited. Pools are free to enter. There is no
+money, no paid entry, and no gambling mechanic; anything with stakes belongs in
+a fork with its own legal review.
 
 Known gaps, in the order they matter:
 
@@ -404,14 +413,6 @@ Known gaps, in the order they matter:
 | `vm/qeval` | A read-only JSON-RPC query that evaluates an expression against a realm. |
 | Adena | A Gno wallet that signs `vm/m_call` transactions in the browser. |
 | Block height | The chain's clock. Tesserae deadlines are heights, not timestamps. |
-
-## The demo
-
-A 120 second product film, cut from the live app and the live realm, explains
-why the product exists, then shows the full loop: create, commit, close, reveal,
-draw, verify. The film is published separately, and the link is kept in
-[`docs/SUBMISSION.md`](docs/SUBMISSION.md). [`docs/DEMO.md`](docs/DEMO.md)
-describes it scene by scene.
 
 ## Documentation
 
