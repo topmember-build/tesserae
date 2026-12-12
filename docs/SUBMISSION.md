@@ -16,8 +16,9 @@ this file is the single source of truth for the submission.
 | First live draw | pool 0 drawn at height 1716998, `Verify(0)` returns true |
 | Demo pools | pool 1 `Tarven Bounty`, 5 entries, 1 revealed; pool 2 `Tavern December draw`, 5 of 5 revealed, 3 slots |
 | Demo draws | pool 1 closes at 1736209, 1 of 3 filled; pool 2 drawn at height 1774865, `Verify(2)` returns true |
-| Demo film | 120s, 1920x1080, 30 fps, ten scenes, original soundtrack, voiceover to record |
+| Demo film | 120s, 1920x1080, 30 fps, ten scenes, original soundtrack, voiceover, published 2026-12-12 at https://youtu.be/9yyj8jsYdjI |
 | Read path outage | pages fall back to the chain state read on 2026-12-11 at height 1779273, with a banner naming the fallback |
+| Live check on 2026-12-12 | `10/10 checks passed`, chain `onyx-1` at height 1800115 |
 
 The Gno tests were run with Go 1.25.9 and gno master at
 `v0.0.0-20261204112643-4c8ca191a08e`. The network currently runs
@@ -49,7 +50,7 @@ The Gno tests were run with Go 1.25.9 and gno master at
 | RPC | `https://rpc.latest.testnets.gno.land:443` |
 | Gnoweb | `https://latest.testnets.gno.land` |
 | Public repo | https://github.com/topmember-build/tesserae |
-| Demo video | voiceover to record, then publish unlisted |
+| Demo video | https://youtu.be/9yyj8jsYdjI |
 | Hosted app (Vercel) | https://tesserae-draw.vercel.app |
 
 ## Before you submit, and during judging
@@ -126,6 +127,6 @@ treats the loser's check as the product rather than a footnote.
 - [x] Public repository
 - [x] Genuine Gno component (one realm **and** one package)
 - [x] README explains what it does and how to use it
-- [ ] Demo video shows it working
+- [x] Demo video shows it working
 - [x] Name contains no "Gno" prefix
 - [x] Not a duplicate of an existing realm (checked against `awesome-gno` and GitHub search on 2026-12-09)

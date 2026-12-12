@@ -11,6 +11,12 @@ trusting the organiser or the app.
 
 No admin key. No redraw. No operator discretion.
 
+## Demo film
+
+[A two minute demo](https://youtu.be/9yyj8jsYdjI) follows one pool from creation
+to a verified draw on the Onyx testnet, including the browser proof and the
+realm's own recompute.
+
 ## Live deployment
 
 Tesserae is deployed on the Onyx testnet.

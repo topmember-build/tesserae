@@ -5,8 +5,8 @@ opens on why the product exists, shows the problem in three failures, then
 follows a pool from the create form to a verified draw. It treats the loser's
 check as the product rather than a footnote.
 
-The film is published separately, and the link is kept in
-[`SUBMISSION.md`](SUBMISSION.md).
+The film is published at <https://youtu.be/9yyj8jsYdjI>. The link is also kept
+in [`SUBMISSION.md`](SUBMISSION.md).
 
 ## Scenes
 
